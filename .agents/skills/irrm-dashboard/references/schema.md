@@ -97,6 +97,18 @@ Update:
 
 Trades are kept forever. The dashboard chart and the end-of-day summary build the cumulative P&L record from them.
 
+## Collection "indicators": the daily indicator cache
+
+- **Doc id:** the symbol, for example `AMZN`. One doc per active symbol that a rule set using the daily indicators trades.
+- **Fields:**
+  - `date`: the Pacific trading date the cache was built for (YYYY-MM-DD)
+  - `closes`: the last 21 split-adjusted official daily closes before `date`, oldest first
+  - `rsi2_avg_gain`, `rsi2_avg_loss`: the Wilder RSI2 averages after the session before `date`
+  - `source`: the tool the daily closes came from
+  - `built_at` (ISO UTC)
+
+`irrm-indicators` says how to build it. If the doc is missing, or its `date` is not today, rebuild it at the check and write it in that check's batch. Never use a cache from an earlier date.
+
 ## One batch per check
 
 Write each check's changes in ONE `batch` call:
@@ -104,6 +116,7 @@ Write each check's changes in ONE `batch` call:
 - every active strategy's state doc
 - the day doc's full updated log fields
 - any trade docs
+- any `indicators` doc rebuilt at this check
 
 The dashboard's CSV files and their dataset docs are not part of a check's batch. They change only at the end-of-day step (see `csv.md`).
 

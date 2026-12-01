@@ -9,7 +9,7 @@ This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop iteration skips this section.
 
 1. **Start the keep-alive** (section 6).
-2. **Wait until the market is about to open.** Do a foreground sleep until 2 seconds before market open. This sleep is allowed. After the sleep ends, continue the steps below.
+2. **Wait until the market opens.** Do a foreground sleep until market open. This sleep is allowed. After the sleep ends, continue the steps below.
 3. **Start the loop** (section 5).
 4. **Confirm the loop.** Expect exactly one loop job.
    - If there is none, start the loop once more and confirm again.

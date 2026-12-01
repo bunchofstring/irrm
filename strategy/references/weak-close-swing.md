@@ -22,7 +22,7 @@ It defines no stop levels, so it places no resting stop order.
    - IBS now ≤ 0.30
 5. Make a paper BUY. Record entry_date, entry_rsi2 and entry_ibs, and set last_entry_date.
 
-There is no SMA200 or other trend filter. Price may be above or below any moving average.
+There is no SMA200 or other trend filter.
 
 ## SELL rule
 1. Only when the strategy has an open position, and only at checks on a trading day after entry_date.

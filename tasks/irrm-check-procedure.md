@@ -33,7 +33,7 @@ Confirm that each dependency is available. If a required one is missing, take no
 | Market data: quotes and 1- and 5-minute bars for each active symbol | yes | Any read-only market-data connector, for example Massive or Robinhood (read tools only) | — |
 | Dashboard database | yes | The ArtifactData tool, plus the dashboard URL from the prompt | `.agents/skills/irrm-dashboard/` |
 | Clock in Pacific time | yes | Bash: `TZ=America/Los_Angeles date` | — |
-| Indicator values | yes | First, any read-only connector that supplies them, for example Massive or Robinhood (read tools only). Otherwise, Python, run through Bash, on fetched bars | `.agents/skills/irrm-indicators/` |
+| Indicators | yes | First, any read-only tool that supplies them. Otherwise, the agent may write a small program that computes them from fetched bars | `.agents/skills/irrm-indicators/` |
 | Strategy rules | yes | The rule set file named in each row of `strategy/ACTIVE.md` | — |
 | Paper fills, stops and liquidation | yes | — | `.agents/skills/irrm-paper-trading/` |
 | End-of-day summary | yes | — | `.agents/skills/irrm-summary/` |

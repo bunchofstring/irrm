@@ -52,7 +52,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 - Send each doc of the write batch from a JSON file (ArtifactData's `file_path`), so you never retype the day doc's log.
 
 1. **Read state.** Read `bot/check`, each active strategy's state doc, and today's day doc to JSON files, as `irrm-dashboard` describes. Create any doc that is missing.
-2. **Fetch data once.** Do this per active symbol, from any read-only market-data tool. Every check fetches fresh data; never reuse data or indicator values from an earlier check.
+2. **Fetch data once.** Do this per active symbol, from any read-only market-data tool. Every check fetches fresh data; never reuse stale data or indicator values from an earlier check.
    - the current quote: bid, ask, last price and timestamps
    - the indicators that the symbol's active rule sets use, from a connected tool that supplies them, as "Getting the values" in `irrm-indicators` describes
    - 5-minute regular-hours bars (open, high, low, close): the latest completed bars, for the closes and bar times the rule sets read. If any 5-minute indicator was not available from a tool, fetch enough history for at least 400 completed bars (about 5 sessions; span previous sessions as needed) to compute it.

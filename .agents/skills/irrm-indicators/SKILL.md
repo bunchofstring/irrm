@@ -1,9 +1,25 @@
 ---
 name: irrm-indicators
-description: How IRRM computes MACD, the bullish crossover, EMA200, RSI14 and ATR14 from 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, IBS, SMA3) from daily closes. Use whenever an IRRM check, backtest or analysis needs indicator values.
+description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, IBS, SMA3) on daily closes. Use whenever an IRRM check, backtest or analysis needs indicator values.
 ---
 
 # IRRM indicators
+
+The definitions in this file are the standard for every IRRM indicator, however a value is obtained.
+
+## Refresh at every check
+
+Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, and RSI2 now, IBS now and SMA3 now, which move with the latest price. The opening gap and the 20-session return are fixed once the session opens.
+
+## Getting the values
+
+When a check or an analysis needs current values, get each indicator a rule set uses this way:
+1. **From a connected tool first.** Use a read-only connected tool that supplies the indicator directly, for example a market-data connector's technical-indicators tool. Use its value only if it matches the definition below: the same indicator and periods, the same bar size (5-minute or daily), regular-hours bars only, and the latest completed bar, not the one still forming. Where a rule also needs the previous bar's value (the crossover, or RSI14 in a rule that looks at two bars), the tool must supply that too.
+2. **Otherwise, compute it.** If a required indicator is not available from a connected tool for any reason (no such tool, the call fails, the tool lacks that indicator or its periods, or its value is stale, from the forming bar or otherwise not a match), fetch the bars it needs and compute it in Python (through Bash), as the rest of this file describes.
+
+Decide per indicator: some values may come from a tool and the rest be computed. Every strategy on a symbol uses the same value of each indicator.
+
+## Computing from bars
 
 Compute indicators in Python (through Bash). Use only the closes and ranges of **completed** 5-minute regular-hours bars (6:30am–1:00pm Pacific). Never use the bar that is still forming. Use at least 400 completed bars, which is about 5 sessions; span previous sessions as needed.
 

@@ -1,6 +1,6 @@
 ---
 name: irrm-indicators
-description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, IBS, SMA3, SMA5, Z18, 5-session low) on official daily bars. Use whenever an IRRM check, backtest or analysis needs indicator values.
+description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, IBS, SMA3, SMA5, Z18, 5-session low) on daily closes. Use whenever an IRRM check, backtest or analysis needs indicator values.
 ---
 
 # IRRM indicators

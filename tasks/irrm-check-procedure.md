@@ -35,6 +35,7 @@ Confirm that each dependency is available. If a required one is missing, take no
 | Clock in Pacific time | yes | Bash: `TZ=America/Los_Angeles date` | — |
 | Indicators | yes | First, any read-only tool that supplies them. Otherwise, the agent may write a small program that computes them from fetched bars | `.agents/skills/irrm-indicators/` |
 | Strategy rules | yes | The rule set file named in each row of `strategy/ACTIVE.md` | — |
+| Earnings report dates, for rule sets that use them | no: such a rule set says what to do without them | Any read-only earnings calendar, for example Robinhood (read tools only) or Massive | — |
 | Paper fills, stops and liquidation | yes | — | `.agents/skills/irrm-paper-trading/` |
 | End-of-day summary | yes | — | `.agents/skills/irrm-summary/` |
 | Dashboard CSV files | no | The Artifact tool: asset upload, read and delete | `.agents/skills/irrm-dashboard/` |
@@ -57,7 +58,8 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
    - the indicators that the symbol's active rule sets use, from a connected tool that supplies them, as "Getting the values" in `irrm-indicators` describes
    - 5-minute regular-hours bars (open, high, low, close): the latest completed bars, for the closes and bar times the rule sets read. If any 5-minute indicator was not available from a tool, fetch enough history for at least 400 completed bars (about 5 sessions; span previous sessions as needed) to compute it.
    - while any strategy on that symbol holds a position: 1-minute regular-hours bars since that position's `stop_order.modified_at`
-   - if any active rule set on that symbol uses a daily indicator in `irrm-indicators` that was not available from a tool: split-adjusted daily bars (official closes) for at least the last 260 completed sessions, and today's 1-minute regular-hours bars so far (for today's open, high and low)
+   - if any active rule set on that symbol uses a daily indicator in `irrm-indicators` that was not available from a tool: split-adjusted daily bars (official highs, lows and closes) for at least the last 260 completed sessions, and today's 1-minute regular-hours bars so far (for today's open, high and low)
+   - if any active rule set on that symbol uses earnings report days: the symbol's next earnings report date, from any read-only source (for example an earnings calendar tool)
 
    If no tool can supply this data, or it is missing, stale or contradictory, apply guardrail 6.
 3. **Market holiday.** If it is 6:45am or later and no active symbol's quote has a trade timestamp from today: log one line, "MARKET CLOSED (holiday) — no action", in every active strategy's log field, write it, and return that line with END RUN.

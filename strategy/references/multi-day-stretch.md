@@ -1,12 +1,8 @@
-# "Multi-day stretch" (draft, not live)
+# "Multi-day stretch"
 
 Multi-day mean reversion. Late in a session, it buys AMZN when the price is stretched far below its 18-day average, measured as a z-score. It never buys on an earnings report day. It holds until the price climbs back above its 5-day average, or for at most 5 sessions. One position at a time. Never add to an open position.
 
-It uses one daily indicator that `irrm-indicators` does not yet define, and one that generalizes SMA3 now. Add them there before this rule set goes live:
-- **Z18 now** = (P − m) ÷ s, where the window is the last 17 official daily closes plus P, m is the window's mean, and s is its population standard deviation.
-- **SMA5 now** = (the last 4 official daily closes + P) ÷ 5.
-
-P is the latest completed 1-minute regular-hours close.
+It uses the daily indicators Z18 now and SMA5 now from `irrm-indicators`, and AMZN's earnings report dates. P is the latest completed 1-minute regular-hours close.
 
 ## Extra state fields
 - `last_entry_date`: the Pacific trading date of the last buy. Default null.
@@ -21,7 +17,7 @@ It defines no stop levels, so it places no resting stop order.
 1. Only when the strategy has no open position.
 2. Only at the first check at or after 12:40 Pacific, and before 12:50. That is one chance per session. On half days, which close at 10:00 Pacific, it does not buy.
 3. Only if last_entry_date is not today.
-4. Only if today is not an AMZN earnings report day (a `report_date` in `earnings_dates`). AMZN reports after the close, so a buy on that day would hold through the report.
+4. Only if today is not an AMZN earnings report day. AMZN reports after the close, so a buy on that day would hold through the report. If the next report date cannot be confirmed from a read-only source, do not buy, and log why.
 5. BUY when Z18 now ≤ −1.50.
 6. Make a paper BUY. Record entry_date and entry_z18, and set last_entry_date.
 

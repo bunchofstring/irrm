@@ -12,6 +12,8 @@ This is the only place that names the live strategies and their symbols. Every o
 | qbnh | QQQ buy & hold | QQQ | buy-and-hold | bot/state_qbnh | lines_qbnh |
 | wcs | AMZN weak-close swing | AMZN | weak-close-swing | bot/state_wcs | lines_wcs |
 | gfo | AMZN gap-fill overshoot | AMZN | gap-fill-overshoot | bot/state_gfo | lines_gfo |
+| sss | AMZN support-sweep swing | AMZN | support-sweep-swing | bot/state_sss | lines_sss |
+| mds | AMZN multi-day stretch | AMZN | multi-day-stretch | bot/state_mds | lines_mds |
 
 ## Columns
 

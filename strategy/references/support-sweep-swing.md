@@ -1,11 +1,8 @@
-# "Support-sweep swing" (draft, not live)
+# "Support-sweep swing"
 
 Price-level mean reversion. When AMZN trades below its lowest low of the previous 5 sessions in the first hour, it buys the sweep of that support level. It holds overnight and sells at 09:00 Pacific on the next trading session. One position at a time. Never add to an open position.
 
-It uses one daily indicator that `irrm-indicators` does not yet define. Add it there before this rule set goes live:
-- **5-session low** = the lowest official daily low of the 5 sessions before today, from split-adjusted official daily bars.
-
-P is the latest completed 1-minute regular-hours close.
+It uses the daily indicator 5-session low from `irrm-indicators`. P is the latest completed 1-minute regular-hours close.
 
 ## Extra state fields
 - `last_entry_date`: the Pacific trading date of the last buy. Default null.

@@ -15,7 +15,7 @@ Analyze the active symbols (from the active strategies list) or any symbol the h
 
 ## Useful analysis
 
-- Compute IRRM's indicators (`irrm-indicators`) on the latest completed bars.
+- Get IRRM's indicators for the latest completed bar as `irrm-indicators` describes: from a connected tool first, otherwise computed from fetched bars.
 - For each active strategy, say how close it is to its rule set's buy or sell condition.
 - Give market context: recent price action, volume, news and upcoming events such as earnings.
 - Say where data is missing or stale, and how that limits the analysis.

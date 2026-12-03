@@ -33,7 +33,7 @@ Confirm that each dependency is available. If a required one is missing, take no
 | Market data: quotes and 1- and 5-minute bars for each active symbol | yes | Any read-only market-data connector, for example Massive or Robinhood (read tools only) | — |
 | Dashboard database | yes | The ArtifactData tool, plus the dashboard URL from the prompt | `.agents/skills/irrm-dashboard/` |
 | Clock in Pacific time | yes | Bash: `TZ=America/Los_Angeles date` | — |
-| Indicator math | yes | Python, run through Bash | `.agents/skills/irrm-indicators/` |
+| Indicators | yes | First, any read-only tool that supplies them. Otherwise, the agent may write a small program that computes them from fetched bars | `.agents/skills/irrm-indicators/` |
 | Strategy rules | yes | The rule set file named in each row of `strategy/ACTIVE.md` | — |
 | Earnings report dates, for rule sets that use them | no: such a rule set says what to do without them | Any read-only earnings calendar, for example Robinhood (read tools only) or Massive | — |
 | Paper fills, stops and liquidation | yes | — | `.agents/skills/irrm-paper-trading/` |
@@ -48,22 +48,23 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 **Keep data out of your context.** Each model call re-reads everything in the conversation, so work on files, not on text in the conversation:
 - Read dashboard docs to JSON files (in Claude Code, ArtifactData's `out_dir`).
-- Ask market-data tools for only what the check uses: completed regular-hours bars and the fields the indicators need. When a tool can keep its result out of the conversation, for example by saving it to a file, use that.
+- Ask market-data tools for only what the check uses: indicator values, completed regular-hours bars and the fields the indicators need. When a tool can keep its result out of the conversation, for example by saving it to a file, use that.
 - Do the indicators, fills, log lines and the write batch in Python, on those files. Look at only the values a decision needs.
 - Send each doc of the write batch from a JSON file (ArtifactData's `file_path`), so you never retype the day doc's log.
 
 1. **Read state.** Read `bot/check`, each active strategy's state doc, and today's day doc to JSON files, as `irrm-dashboard` describes. Create any doc that is missing.
-2. **Fetch data once.** Do this per active symbol, from any read-only market-data tool:
+2. **Fetch data once.** Do this per active symbol, from any read-only market-data tool. Every check fetches fresh data; never reuse stale data or indicator values from an earlier check.
    - the current quote: bid, ask, last price and timestamps
-   - 5-minute regular-hours bars (open, high, low, close), with enough history for at least 400 completed bars (about 5 sessions; span previous sessions as needed)
+   - the indicators that the symbol's active rule sets use, from a connected tool that supplies them, as "Getting the values" in `irrm-indicators` describes
+   - 5-minute regular-hours bars (open, high, low, close): the latest completed bars, for the closes and bar times the rule sets read. If any 5-minute indicator was not available from a tool, fetch enough history for at least 400 completed bars (about 5 sessions; span previous sessions as needed) to compute it.
    - while any strategy on that symbol holds a position: 1-minute regular-hours bars since that position's `stop_order.modified_at`
-   - if any active rule set on that symbol uses the daily indicators in `irrm-indicators`: split-adjusted daily bars (official highs, lows and closes) for at least the last 260 completed sessions, and today's 1-minute regular-hours bars so far (for today's open, high and low)
+   - if any active rule set on that symbol uses a daily indicator in `irrm-indicators` that was not available from a tool: split-adjusted daily bars (official highs, lows and closes) for at least the last 260 completed sessions, and today's 1-minute regular-hours bars so far (for today's open, high and low)
    - if any active rule set on that symbol uses earnings report days: the symbol's next earnings report date, from any read-only source (for example an earnings calendar tool)
 
    If no tool can supply this data, or it is missing, stale or contradictory, apply guardrail 6.
 3. **Market holiday.** If it is 6:45am or later and no active symbol's quote has a trade timestamp from today: log one line, "MARKET CLOSED (holiday) — no action", in every active strategy's log field, write it, and return that line with END RUN.
 4. **Missed checks.** If more than 6 minutes have passed since the previous check (`bot/check` `updated_at`), log "MISSED CHECKS from HH:MM to HH:MM PT" in every active strategy's log field. Resting stop orders still fill at the right prices for that gap.
-5. **Compute indicators.** Do this per active symbol, from completed 5-minute bars (and the daily bars, where a rule set uses the daily indicators), as `irrm-indicators` describes. Every strategy on a symbol uses the same values.
+5. **Get indicators.** Do this per active symbol, as `irrm-indicators` describes. Use each value a connected tool supplied that matches IRRM's definition, and compute every indicator from the fetched bars (completed 5-minute bars, and the daily bars where a rule set uses the daily indicators). Refresh every indicator that changes during the session at every check, so the check decides on the latest completed bar and price. Every strategy on a symbol uses the same values. If a required indicator can be neither taken from a tool nor computed, apply guardrail 6.
 6. **Run each active strategy** under its rule set, independently, in this order:
    1. Sell any position held overnight because end-of-day liquidation was missed.
    2. Run the resting stop fill test.

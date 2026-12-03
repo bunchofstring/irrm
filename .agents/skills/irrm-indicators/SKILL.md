@@ -50,7 +50,7 @@ True range = max(high − low, |high − previous close|, |low − previous clos
 
 ## Daily indicators
 
-They use split-adjusted **official daily bars** (closes, and lows where stated) from earlier sessions, plus today's data. P is the latest completed 1-minute regular-hours close. "Now" means today's close is replaced by P.
+They use split-adjusted **official daily bars** (closes and lows where stated) from earlier sessions, plus today's data. P is the latest completed 1-minute regular-hours close. "Now" means today's close is replaced by P.
 
 - **Opening gap** = (open of today's first regular-hours 1-minute bar) ÷ (previous session's official close) − 1.
 - **20-session return** = (previous session's official close) ÷ (official close 21 sessions ago) − 1. It uses only closes known before today's open.

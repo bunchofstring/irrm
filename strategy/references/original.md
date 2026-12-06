@@ -14,7 +14,8 @@ MACD above zero + bullish crossover. One position at a time. Never add to an ope
 ## BUY rule
 1. Only when the strategy has no open position.
 2. Only when the latest completed bar has a bullish crossover AND the MACD line > 0.
-3. Make a paper BUY. Record realized_pnl_before_trade = the strategy's current realized_pnl, and set last_used_cross_bar.
+3. Only if that crossover bar's end time is not last_used_cross_bar. Each crossover can be used for at most one buy; after a sale, wait for a new crossover.
+4. Make a paper BUY. Record realized_pnl_before_trade = the strategy's current realized_pnl, and set last_used_cross_bar.
 
 ## SELL rule
 1. Only when the strategy has an open position.

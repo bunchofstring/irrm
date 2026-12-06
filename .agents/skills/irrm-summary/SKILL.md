@@ -21,9 +21,9 @@ For each active strategy, show:
 - wins and losses
 - today's P&L
 - total realized P&L since the start
-- balance
+- total value (cash plus the open position at the latest bid), and cash (balance)
 
-Say which strategy is ahead overall, and by how much.
+Say which strategy is ahead overall, and by how much, comparing total value, never balance.
 
 ## Per strategy
 

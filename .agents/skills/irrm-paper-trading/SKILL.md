@@ -16,6 +16,7 @@ All trades are hypothetical. They exist only as records in the dashboard databas
 - cost_basis = shares × ask (the total dollars spent)
 - entry_time = now
 - peak_price = cost_price
+- balance −= cost_basis. The balance is uninvested cash (`irrm-dashboard` schema); the position's worth is in `value`.
 
 The rule set may record more fields at the buy. If the rule set defines stop levels, place the resting stop order at the same moment (see `references/stop-orders.md`).
 
@@ -25,14 +26,16 @@ Every exit uses this bookkeeping, whatever the reason: stop, take-profit or end-
 
 - proceeds = shares × fill price
 - pnl = proceeds − cost_basis
-- balance += pnl. This keeps balance = principal + realized_pnl. The cash a buy left uninvested stays in the balance: the remainder from rounding shares down, and anything above the $100.00 cap.
+- balance += proceeds. When flat, this makes balance = principal + realized_pnl, so the next buy is sized on principal plus profit. The cash a buy left uninvested stayed in the balance: the remainder from rounding shares down, and anything above the $100.00 cap.
 - realized_pnl += pnl
 - position = null
 - last_sell_time = exit time
 
 Record a trade doc for every buy and sell.
 
+The check engine (`engine/irrm/paper.py`) implements this skill. If the two disagree, this skill wins: fix the engine.
+
 ## Read only when needed
 
 - **`references/stop-orders.md`:** the resting stop-loss order, the fill test and the GAP rule. Read it whenever a strategy holds a position or buys.
-- **`references/end-of-day.md`:** end-of-day liquidation, including the case where it was missed. Read it at any check from 12:50pm Pacific, and at the first check of a day when a position is still open from the day before.
+- **`references/end-of-day.md`:** end-of-day liquidation, including the case where it was missed. Read it at any check in the end-of-day window (from 10 minutes before the close), and at the first check of a day when a position is still open from the day before.

@@ -13,7 +13,7 @@ The order is simulated: it exists only as `stop_order` in the position object. N
 
 Run this first thing in every check, for each open position:
 
-1. Fetch 1-minute regular-hours bars from `stop_order.modified_at` up to now.
+1. Fetch 1-minute regular-hours bars from `stop_order.modified_at` up to now. Test the completed bars that start at or after `modified_at`; a bar that started earlier holds prices from before the trigger was set.
 2. The stop fills on the first bar whose low ≤ trigger.
    - Fill price = the trigger, or that bar's open if the bar opened below the trigger (the price gapped through the stop).
    - Exit time = that bar's start time.
@@ -30,6 +30,7 @@ Run this first thing in every check, for each open position:
 - At each check, after the fill test, recompute the stop levels from the current bid as the rule set's SELL rule describes.
 - When `stop_price` rises, raise the trigger to match and set `modified_at` = now. The trigger never moves down.
 - Between checks, the trigger stays at the level set by the last check. A missed or late check therefore still fills the stop at the right price at the next check.
+- Under a rule set without end-of-day liquidation, the order rests overnight and across days: the fill test covers every bar since `modified_at`, and a session that opens below the trigger fills at its open (GAP).
 
 ## Missing 1-minute bars
 

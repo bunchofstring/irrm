@@ -21,7 +21,9 @@ Decide per indicator: some values may come from a tool and the rest be computed.
 
 ## Computing from bars
 
-Compute indicators in Python (through Bash). Use only the closes and ranges of **completed** 5-minute regular-hours bars (6:30am–1:00pm Pacific). Never use the bar that is still forming. Use at least 400 completed bars, which is about 5 sessions; span previous sessions as needed.
+Compute indicators in Python (through Bash). Use only the closes and ranges of **completed** 5-minute regular-hours bars (6:30am to the close Pacific). Never use the bar that is still forming. Use at least 400 completed bars. For a check, start the series at the first bar of the 6th session before today (468 bars, or 432 with a half day), so every check of the day extends the same series and EMA200's seed does not depend on when bars were fetched.
+
+The check engine (`engine/irrm/indicators.py`) implements this file. If the two disagree, this file wins: fix the engine.
 
 Every EMA is a standard EMA with alpha = 2/(n+1).
 
@@ -56,6 +58,7 @@ They use split-adjusted **official daily bars** (closes and lows where stated) f
 - **20-session return** = (previous session's official close) ÷ (official close 21 sessions ago) − 1. It uses only closes known before today's open.
 - **RSI2 now:** Wilder's RSI with n = 2, on official daily closes. Seed it over at least 250 sessions of history, then take one more Wilder step with P as today's close.
 - **IBS now** (internal bar strength) = (P − today's low) ÷ (today's high − today's low). The high and low come from today's completed 1-minute bars. If high = low, IBS now = 0.5.
+- **RSI2 now** seeding, for a check: the last 260 official closes, then P.
 - **SMA3 now** = (the last 2 official daily closes + P) ÷ 3.
 - **SMA5 now** = (the last 4 official daily closes + P) ÷ 5.
 - **Z18 now** = (P − m) ÷ s. The window is the last 17 official daily closes plus P; m is the window's mean and s is its population standard deviation.

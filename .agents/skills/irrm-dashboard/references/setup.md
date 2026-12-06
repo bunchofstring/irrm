@@ -21,7 +21,7 @@ The page draws its charts from the two CSV files in `csv.md`, never from IRRM's 
    - range buttons for 1d, 1w, 1m, 1y, 5y and all. 1d uses the hourly file; the other ranges use the daily file.
    - a chart of realized P&L per period, one series per strategy
    - a chart of cumulative P&L including open positions (`total_pnl`), one labeled line per strategy
-   - a table per strategy: today's P&L, total realized P&L, balance ($5.00 principal + realized P&L), wins, losses and open P&L
+   - a table per strategy: today's P&L, total realized P&L, total value (cash plus the open position at the latest bid) and cash (balance), wins, losses and open P&L
 
    Take strategies, their names and their order from the CSV data, not from a list hard-coded into the page. Then adding or removing a strategy never requires a page change.
 5. **Seed IRRM's state (optional).** Create `bot/check` and the state docs, as `schema.md` describes. If you skip this, the first check creates any missing doc.

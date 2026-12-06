@@ -21,7 +21,8 @@ If the doc is missing, create it with `updated_at` null and `consecutive_errors`
 Common fields:
 - `symbol`
 - `phase` ("paper")
-- `balance`
+- `balance`: uninvested cash. A strategy that has bought with all of it shows nearly 0 here.
+- `value`: total value = balance + shares × last_bid of the open position (= balance when flat). Update it at every check. Compare strategies by `value`, never by `balance`.
 - `principal` (5.00)
 - `realized_pnl`
 - `position` (null or an object, see below)
@@ -34,12 +35,16 @@ The strategy's rule set may add more fields.
 If an active strategy's state doc is missing, create it with:
 - the symbol from its row
 - phase "paper"
-- balance 5.00 and principal 5.00
+- balance 5.00, value 5.00 and principal 5.00
 - realized_pnl 0
 - position null
 - check_count 0
 - last_sell_time null
 - each extra field the rule set defines, set to null
+
+If a state doc's `symbol` differs from its row's symbol (a human changed the row):
+- With no open position, set `symbol` to the row's symbol, keep the balance and history, and log "symbol changed from X to Y".
+- With an open position, sell it at the old symbol's current bid during regular hours at the next check (reason "symbol changed"), then switch as above. Never buy the new symbol in the same check.
 
 ### Position object
 
@@ -108,3 +113,5 @@ Write each check's changes in ONE `batch` call:
 The dashboard's CSV files and their dataset docs are not part of a check's batch. They change only at the end-of-day step (see `csv.md`).
 
 Pin each existing doc with its `if_version`. Build each doc as a JSON file and send it with `file_path`, so large fields such as the day doc's log are never retyped.
+
+The check engine writes the batch as one JSON file per doc plus `batch.json`, a list of `{path, file, if_version}`; `if_version` null means create.

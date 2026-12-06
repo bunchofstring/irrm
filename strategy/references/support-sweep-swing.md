@@ -17,7 +17,7 @@ It defines no stop levels, so it places no resting stop order.
 1. Only when the strategy has no open position.
 2. Only at checks from 06:34 through 07:30 Pacific.
 3. Only if last_entry_date is not today.
-4. Only if today is not an AMZN earnings report day. AMZN reports after the close, so a buy on that day would hold through the report. If the next report date cannot be confirmed from a read-only source, do not buy, and log why.
+4. Only if today is not an AMZN earnings report day. AMZN reports after the close, so a buy on that day would hold through the report. If the next report date cannot be confirmed from a read-only source, do not buy. Only a date the company has confirmed counts (for example `verified: true` in Robinhood's earnings data); an estimated or unconfirmed date counts as not confirmed. So do not buy, and log why.
 5. BUY at the first such check where P < the 5-session low. This includes a session that opens below the 5-session low.
 6. Make a paper BUY. Record entry_date and low5, and set last_entry_date.
 

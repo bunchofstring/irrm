@@ -18,6 +18,8 @@ Work unattended. When in doubt, take NO ACTION and log why. Do not sleep, start 
 4. Symbols: trade only the symbols listed in `strategy/ACTIVE.md`. Every other symbol is off-limits.
 5. Money: each strategy trades only its own balance, which starts at its principal of $5.00. Trade size is not more than that strategy's full current balance (principal + accumulated profit), with a hard cap of $100.00 per strategy, even though the account holds more.
 6. If data is missing, stale (quote timestamp older than 2 minutes during market hours) or contradictory, take NO ACTION for all strategies and log why.
+   - **Missing** means a source could not give an answer: the call failed (a connection problem, a timeout, an error status) or was refused (for example, the plan does not include that data), and no other read-only source could supply it. It also covers an empty answer for a window in which bars should already have completed.
+   - **Not yet available is not missing.** A call can succeed and return no bars because none has completed in the window it asked for. This happens most often at the open, before today's first 1-minute bar closes (06:31 Pacific) or today's first 5-minute bar closes (06:35 Pacific), and some tools say so in a notice. That answer is valid data. It is not an error, and it does not count toward `consecutive_errors`. Do not apply this guardrail for it. Run every strategy as usual, on the data that exists: the current quote, and completed bars from earlier sessions. A rule that needs one of today's bars that has not closed yet (for example, today's open) is not met at this check. Log "waiting for today's first bar" for it, and evaluate it again at the next check.
 
 ## 3. Active strategies and dependencies
 
@@ -61,10 +63,10 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
    - if any active rule set on that symbol uses a daily indicator in `irrm-indicators` that was not available from a tool: split-adjusted daily bars (official highs, lows and closes) for at least the last 260 completed sessions, and today's 1-minute regular-hours bars so far (for today's open, high and low)
    - if any active rule set on that symbol uses earnings report days: the symbol's next earnings report date, from any read-only source (for example an earnings calendar tool)
 
-   If no tool can supply this data, or it is missing, stale or contradictory, apply guardrail 6.
+   If no tool can supply this data, or it is missing, stale or contradictory, apply guardrail 6. An empty answer because no bar has completed yet is not missing data (guardrail 6).
 3. **Market holiday.** If it is 6:45am or later and no active symbol's quote has a trade timestamp from today: log one line, "MARKET CLOSED (holiday) — no action", in every active strategy's log field, write it, and return that line with END RUN.
 4. **Missed checks.** If more than 6 minutes have passed since the previous check (`bot/check` `updated_at`), log "MISSED CHECKS from HH:MM to HH:MM PT" in every active strategy's log field. Resting stop orders still fill at the right prices for that gap.
-5. **Get indicators.** Do this per active symbol, as `irrm-indicators` describes. Use each value a connected tool supplied that matches IRRM's definition, and compute every indicator from the fetched bars (completed 5-minute bars, and the daily bars where a rule set uses the daily indicators). Refresh every indicator that changes during the session at every check, so the check decides on the latest completed bar and price. Every strategy on a symbol uses the same values. If a required indicator can be neither taken from a tool nor computed, apply guardrail 6.
+5. **Get indicators.** Do this per active symbol, as `irrm-indicators` describes. Use each value a connected tool supplied that matches IRRM's definition, and compute every indicator from the fetched bars (completed 5-minute bars, and the daily bars where a rule set uses the daily indicators). Refresh every indicator that changes during the session at every check, so the check decides on the latest completed bar and price. Every strategy on a symbol uses the same values. If a required indicator can be neither taken from a tool nor computed, apply guardrail 6. Before today's first 5-minute bar completes, the latest completed bar is the previous session's last bar: compute from that, as `irrm-indicators` describes.
 6. **Run each active strategy** under its rule set, independently, in this order:
    1. Sell any position held overnight because end-of-day liquidation was missed.
    2. Run the resting stop fill test.
@@ -89,6 +91,7 @@ Log every check, one line per active strategy, including when it takes no action
 
 ## 6. Errors
 
+- **A successful call that returns no bars because none has completed yet** is not a failed call. Do not retry it or count it (guardrail 6).
 - **Failed MCP or API call:** retry once. If it still fails, log the error message and increment `consecutive_errors` in `bot/check`. Reset it to 0 after a good check.
 - **3 consecutive data errors:** log it, write the state, and return END RUN with a short message saying the bot stopped and why.
 - **Failed ArtifactData write:** re-read and retry once. If it still fails, log the issue, keep the batch's JSON files on disk, and put their folder in the returned line. The loop passes that folder to the next check's sub-agent as `Unwritten batch: <folder>`.

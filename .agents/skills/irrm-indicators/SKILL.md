@@ -21,7 +21,7 @@ Decide per indicator: some values may come from a tool and the rest be computed.
 
 ## Computing from bars
 
-Compute indicators in Python (through Bash). Use only the closes and ranges of **completed** 5-minute regular-hours bars (6:30am–1:00pm Pacific). Never use the bar that is still forming. Use at least 400 completed bars, which is about 5 sessions; span previous sessions as needed.
+Compute indicators in Python (through Bash). Use only the closes and ranges of **completed** 5-minute regular-hours bars (6:30am–1:00pm Pacific). Never use the bar that is still forming. Use at least 400 completed bars, which is about 5 sessions; span previous sessions as needed. At the open, before today's first 5-minute bar completes, the latest completed bar is the previous session's last bar. The 5-minute indicators are computed from the bars up to that one, so they are available, not missing.
 
 Every EMA is a standard EMA with alpha = 2/(n+1).
 

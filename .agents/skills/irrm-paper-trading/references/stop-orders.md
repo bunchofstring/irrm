@@ -33,6 +33,8 @@ Run this first thing in every check, for each open position:
 
 ## Missing 1-minute bars
 
+A successful answer with no bars, because no 1-minute bar has completed since `modified_at` (for example, at the open), is not missing data: there is no bar to test yet. Still sell if the current bid ≤ trigger, at the bid, and take BUYs as usual.
+
 If 1-minute bars are unavailable or stale, treat it as missing data:
 - take no new BUYs
 - still sell any position whose current bid ≤ trigger, at the bid

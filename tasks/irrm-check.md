@@ -10,13 +10,13 @@ Do these steps in order at the start of every scheduled session. Do not skip one
 
 1. **Start the keep-alive** (section 6).
 2. **Wait until the market opens.** Do a foreground sleep until market open. This sleep is allowed. After the sleep ends, continue the steps below.
-3. **Start the loop** (section 5).
+3. **Start the loop** (section 5). Starting it also runs its first iteration: the `loop` skill does that by design. Do not run an iteration yourself, before or after starting it.
 4. **Confirm the loop.** Expect exactly one loop job.
    - If there is none, start the loop once more and confirm again.
    - If there is still none, post an error line that says the loop could not be started, and end the run (section 6).
    - If there is more than one, delete the newer duplicates and keep the oldest.
 5. **Print the loop status** once: `Loop started — job <id>, cron <cron>, next run <time>`. Omit the next run if it is not known. Write no state for it.
-6. **Let the loop fire the rest of the iterations.**
+6. **Let the loop fire every later iteration.** Never run one manually.
 
 ## 2. Inputs
 
@@ -48,7 +48,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 ## 5. One loop
 
-**Loop:** a recurring job, for this session only, that fires every 4 minutes on minutes 2-58 of each hour with the prompt `run one IRRM loop`. Setup (section 1) starts it, runs its first iteration immediately and confirms it. The loop fires the rest, including outside regular hours and after an error, until the run ends (section 6). In Claude Code, start it with the `loop` skill through the Skill tool, with `args: "4m on minutes 2-58 run one IRRM loop"` (the slash command `/loop 4m on minutes 2-58 run one IRRM loop`).
+**Loop:** a recurring job, for this session only, that fires every 4 minutes on minutes 2-58 of each hour with the prompt `run one IRRM loop`. Setup (section 1) starts it and confirms it. The loop runs every iteration itself, the first one included, and keeps firing outside regular hours and after an error until the run ends (section 6). In Claude Code, start it with the `loop` skill through the Skill tool, with `args: "4m on minutes 2-58 run one IRRM loop"` (the slash command `/loop 4m on minutes 2-58 run one IRRM loop`).
 - **Confirm it:** list the session's recurring jobs and keep those whose prompt contains `run one IRRM loop`, ignoring case.
 - **Delete it as needed:** remove a job by its id. In Claude Code: `CronDelete`.
 

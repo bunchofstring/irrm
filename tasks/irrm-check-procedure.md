@@ -18,6 +18,8 @@ Work unattended. When in doubt, take NO ACTION and log why. Do not sleep, start 
 4. Symbols: trade only the symbols listed in `strategy/ACTIVE.md`. Every other symbol is off-limits.
 5. Money: each strategy trades only its own balance, which starts at its principal of $5.00. Trade size is not more than that strategy's full current balance (principal + accumulated profit), with a hard cap of $100.00 per strategy, even though the account holds more.
 6. If data is missing, stale (quote timestamp older than 2 minutes during market hours) or contradictory, take NO ACTION for all strategies and log why.
+   - **Missing** means a source could not give an answer: the call failed (a connection problem, a timeout, an error status) or was refused (for example, the plan does not include that data), and no other read-only source could supply it. It also covers an empty answer for a window in which bars should already have completed.
+   - **Not yet available is not missing.** A call can succeed and return no bars because none has completed in the window it asked for. This happens most often at the open, before today's first 1-minute bar closes (06:31 Pacific) or today's first 5-minute bar closes (06:35 Pacific), and some tools say so in a notice. That answer is valid data. It is not an error, and it does not count toward `consecutive_errors`. Do not apply this guardrail for it. Run every strategy as usual, on the data that exists: the current quote, and values that use only earlier sessions' official daily data (for example, the previous close). A rule that needs one of today's bars that has not closed yet (for example, today's open, or a 5-minute indicator) is not met at this check. Log "waiting for today's first bar" for it, and evaluate it again at the next check.
 
 ## 3. Active strategies and dependencies
 
@@ -89,6 +91,7 @@ Log every check, one line per active strategy, including when it takes no action
 
 ## 6. Errors
 
+- **A successful call that returns no bars because none has completed yet** is not a failed call. Do not retry it or count it (guardrail 6).
 - **Failed MCP or API call:** retry once. If it still fails, log the error message and increment `consecutive_errors` in `bot/check`. Reset it to 0 after a good check.
 - **3 consecutive data errors:** log it, write the state, and return END RUN with a short message saying the bot stopped and why.
 - **Failed ArtifactData write:** re-read and retry once. If it still fails, log the issue, keep the batch's JSON files on disk, and put their folder in the returned line. The loop passes that folder to the next check's sub-agent as `Unwritten batch: <folder>`.

@@ -22,10 +22,10 @@ It defines no stop levels, so it places no resting stop order.
 
 ## SELL rule
 1. Only when the strategy has an open position, and only at checks on a trading day after entry_date.
-2. Let P be the latest completed 1-minute close. At each check, SELL at the current bid when the first of these is true:
+2. At each check, SELL at the current bid when the first of these is true:
    - **above_sma3:** P > SMA3 now.
    - **time:** this is the 3rd trading session after entry_date or later.
-3. There is no stop-loss. In the six-year backtest the largest loss on a trade was −10.89%.
+3. There is no stop-loss.
 
 ## End-of-day liquidation
 Does NOT apply. Positions are held overnight by design.
@@ -48,6 +48,7 @@ AMZN, 2020-11-02 to 2026-11-30 (1,526 sessions, about 6 years), $5.00 start, c =
 | Largest drawdown | −33.85% (2022-01-14 to 2022-11-03, recovered 2024-02-22) | −56.14% |
 | Trades / hit rate / profit factor | 358 / 60.9% / 1.41 | — |
 | Average win / average loss | +1.20% / −1.32% | — |
+| Largest loss on a trade | −10.89% | — |
 | Mean trade (t) | +0.21% (1.99) | — |
 | Exits | 343 above_sma3, 15 time | — |
 | Break-even cost per side | 10.6 bp (3.3 bp against buy & hold) | — |

@@ -18,7 +18,7 @@ It defines no stop levels, so it places no resting stop order.
 2. Only at the first check at or after 12:40 Pacific, and before 12:50. On half days, which close at 10:00 Pacific, it does not buy.
 3. Only if last_entry_date is not today.
 4. BUY when RSI2 < 25.
-5. Make a paper BUY. Record entry_date and entry_rsi2, and set last_entry_date.
+5. Record entry_date and entry_rsi2, and set last_entry_date.
 
 ## SELL rule
 1. Only when the strategy has an open position, and only at checks on a trading day after entry_date.

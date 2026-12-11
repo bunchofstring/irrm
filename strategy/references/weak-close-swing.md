@@ -1,6 +1,6 @@
 # "Weak-close swing" (paper trial)
 
-Daily mean reversion. Buys AMZN late in the session after a short run of weak closes, holds overnight, and sells when the price climbs back above its 3-day average or after 3 sessions. One position at a time. Never add to an open position.
+Daily mean reversion. Buys AMZN late in a session that is closing weak, holds overnight, and sells when the price climbs back above its 3-day average or after 3 sessions. One position at a time. Never add to an open position.
 
 It uses the daily indicators in the "Daily indicators" section of `irrm-indicators`: RSI2 and SMA3 now. RSI2 uses only closes known before today's open, so it is the same at every check of the day.
 

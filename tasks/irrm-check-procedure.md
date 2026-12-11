@@ -59,7 +59,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
    - the current quote: bid, ask, last price and timestamps
    - the indicators that the symbol's active rule sets use, from a connected tool that supplies them, as "Getting the values" in `irrm-indicators` describes
    - 5-minute regular-hours bars (open, high, low, close): the latest completed bars, for the closes and bar times the rule sets read. If any 5-minute indicator was not available from a tool, fetch enough history for at least 400 completed bars (about 5 sessions; span previous sessions as needed) to compute it.
-   - if any active rule set on that symbol uses a daily indicator in `irrm-indicators` that was not available from a tool (e.g. SMA3, SMA5, Z18): fetch the split-adjusted daily bars (official highs, lows and closes) for the last 21 completed sessions and today's 1-minute regular-hours bars so far (for today's open, high and low)
+   - if any active rule set on that symbol uses a daily indicator in `irrm-indicators` that was not available from a tool (e.g. SMA3, SMA5, Z18): fetch the split-adjusted daily bars (official highs, lows and closes) for the last 21 completed sessions and today's 1-minute regular-hours bars so far (for today's open, high and low, and P, the latest completed 1-minute close)
    - while any strategy on that symbol holds a position: 1-minute regular-hours bars since that position's `stop_order.modified_at`
    - if any active rule set on that symbol uses earnings report days: the symbol's next earnings report date, from any read-only source (for example an earnings calendar tool)
 

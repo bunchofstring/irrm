@@ -20,8 +20,6 @@ It defines no stop levels, so it places no resting stop order.
 4. BUY when RSI2 < 25.
 5. Make a paper BUY. Record entry_date and entry_rsi2, and set last_entry_date.
 
-There is no IBS filter, and no SMA200 or other trend filter.
-
 ## SELL rule
 1. Only when the strategy has an open position, and only at checks on a trading day after entry_date.
 2. Let P be the latest completed 1-minute close. At each check, SELL at the current bid when the first of these is true:

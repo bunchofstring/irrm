@@ -9,7 +9,7 @@ The definitions in this file are the standard for every IRRM indicator, however 
 
 ## Refresh at every check
 
-Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, and RSI2 now, IBS now and SMA3 now, which move with the latest price. The opening gap, the 20-session return and RSI2 are fixed once the session opens.
+Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, and IBS now and SMA3 now, which move with the latest price. The opening gap, the 20-session return and RSI2 are fixed once the session opens.
 
 ## Getting the values
 
@@ -57,7 +57,6 @@ They use split-adjusted **official daily bars** (closes and lows where stated) f
 - **Opening gap** = (open of today's first regular-hours 1-minute bar) ÷ (previous session's official close) − 1.
 - **20-session return** = (previous session's official close) ÷ (official close 21 sessions ago) − 1. It uses only closes known before today's open.
 - **RSI2:** Wilder's RSI with n = 2, on official daily closes up to and including the previous session's close. Seed it over at least 250 sessions of history. It uses only closes known before today's open, so it does not change during the session.
-- **RSI2 now:** RSI2, then one more Wilder step with P as today's close.
 - **IBS now** (internal bar strength) = (P − today's low) ÷ (today's high − today's low). The high and low come from today's completed 1-minute bars. If high = low, IBS now = 0.5.
 - **SMA3 now** = (the last 2 official daily closes + P) ÷ 3.
 - **SMA5 now** = (the last 4 official daily closes + P) ÷ 5.

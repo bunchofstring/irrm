@@ -1,6 +1,6 @@
 ---
 name: irrm-indicators
-description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, IBS, SMA3, SMA5, Z18, 5-session low) on official daily bars. Use whenever an IRRM check, backtest or analysis needs indicator values.
+description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, SMA3, SMA5, Z18, 5-session low) on official daily bars. Use whenever an IRRM check, backtest or analysis needs indicator values.
 ---
 
 # IRRM indicators
@@ -9,13 +9,15 @@ The definitions in this file are the standard for every IRRM indicator, however 
 
 ## Refresh at every check
 
-Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, and RSI2 now, IBS now and SMA3 now, which move with the latest price. The opening gap and the 20-session return are fixed once the session opens.
+Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, and SMA3 now, which moves with the latest price. The opening gap, the 20-session return and RSI2 are fixed once the session opens.
 
 ## Getting the values
 
 When a check or an analysis needs current values, get each indicator a rule set uses this way:
 1. **From a connected tool first.** Use a read-only connected tool that supplies the indicator directly, for example a market-data connector's technical-indicators tool. Use its value only if it matches the definition below: the same indicator and periods, the same bar size (5-minute or daily), regular-hours bars only, and the latest completed bar, not the one still forming. Where a rule also needs the previous bar's value (the crossover, or RSI14 in a rule that looks at two bars), the tool must supply that too.
 2. **Otherwise, compute it.** If a required indicator is not available from a connected tool for any reason (no such tool, the call fails, the tool lacks that indicator or its periods, or its value is stale, from the forming bar or otherwise not a match), fetch the bars it needs and compute it in Python (through Bash), as the rest of this file describes.
+
+**RSI2 from a tool.** A tool seeds RSI over the range it is given, so ask for a range that gives RSI2 at least 250 sessions of warm-up: RSI with period 2 on split-adjusted, regular-hours day bars, with the range starting at least 400 calendar days before today (about 275 sessions). For example, Robinhood's `get_equity_technical_indicators` with type `rsi`, period 2, interval `day`, bounds `regular`, adjustment_type `split`, start_time 400 days ago and output `last:1`. Use the value only if its bar is the previous session; today's daily bar is still forming.
 
 Decide per indicator: some values may come from a tool and the rest be computed. Every strategy on a symbol uses the same value of each indicator.
 
@@ -54,8 +56,7 @@ They use split-adjusted **official daily bars** (closes and lows where stated) f
 
 - **Opening gap** = (open of today's first regular-hours 1-minute bar) ÷ (previous session's official close) − 1.
 - **20-session return** = (previous session's official close) ÷ (official close 21 sessions ago) − 1. It uses only closes known before today's open.
-- **RSI2 now:** Wilder's RSI with n = 2, on official daily closes. Seed it over at least 250 sessions of history, then take one more Wilder step with P as today's close.
-- **IBS now** (internal bar strength) = (P − today's low) ÷ (today's high − today's low). The high and low come from today's completed 1-minute bars. If high = low, IBS now = 0.5.
+- **RSI2:** Wilder's RSI with n = 2, on official daily closes up to and including the previous session's close. Seed it over at least 250 sessions of history. It uses only closes known before today's open, so it does not change during the session.
 - **SMA3 now** = (the last 2 official daily closes + P) ÷ 3.
 - **SMA5 now** = (the last 4 official daily closes + P) ÷ 5.
 - **Z18 now** = (P − m) ÷ s. The window is the last 17 official daily closes plus P; m is the window's mean and s is its population standard deviation.

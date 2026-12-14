@@ -47,3 +47,7 @@ If you leave `<TBD>` in place, the task trades nothing. It shows these setup ste
 - **Add a new kind of strategy:** ask an agent in this repository to help you design one. It drafts a rule set and backtests it for you to review. Then reference it from the table.
 
 An AI assistant may draft these changes, but a human maintainer must approve them.
+
+## Prospect for new symbols and strategies
+
+`duet/` packages a research desk for Claude Duet. A virtual team scouts symbols, drafts and backtests strategies, reviews them, and sends a memo with proposals for paper trials. It never trades, and it changes nothing here: a maintainer commits what Donovan approves. See `duet/README.md`.

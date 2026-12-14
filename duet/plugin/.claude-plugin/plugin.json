@@ -1,0 +1,9 @@
+{
+  "name": "irrm-desk",
+  "version": "0.1.0",
+  "description": "IRRM's prospecting desk: a virtual hedge fund team that looks for new symbols and strategies for IRRM paper-trading trials and sends a decision memo. Research and paper only; it never trades.",
+  "author": {
+    "name": "IRRM maintainers"
+  },
+  "keywords": ["irrm", "paper trading", "backtest", "research"]
+}

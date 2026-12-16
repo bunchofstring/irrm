@@ -31,7 +31,7 @@ Before the first loop, confirm that each dependency below is available. The chec
 | Need | Required | Suggested connector or tool |
 |---|---|---|
 | Clock in Pacific time | yes | Bash: `TZ=America/Los_Angeles date` |
-| Ticker: a background command whose stdout lines reach the main thread as events, and that can be restarted | yes | `tasks/irrm-tick.sh`, run by the Monitor tool (section 5) |
+| Bash execution that can be monitored and stopped: a long-running command whose each stdout line reaches the main thread as an event, and that the main thread can stop. The ticker needs it (section 5) | yes | In Claude Code, the Monitor tool runs `tasks/irrm-tick.sh` and delivers its lines; TaskStop stops it |
 | Keep-alive between loops | yes | A background command (section 6) |
 | Sub-agents | no | In Claude Code, the Agent tool. Without it, the session opens `tasks/irrm-check-procedure.md` and performs each warranted check itself. |
 
@@ -51,7 +51,7 @@ Outside these cases a loop does nothing. Nights, weekends and holidays are ordin
 **Ticker:** `tasks/irrm-tick.sh` prints one line at the exact time of each loop: T0 (6:30:00am Pacific on the first day) plus a whole multiple of 4 minutes, around the clock: … 6:30:00, 6:34:00, … 12:58:00, 1:02:00pm, 1:06:00pm, … Every tick time is computed from T0, never from the previous tick, so there is no drift and no jitter. Because an hour and a day are whole multiples of 4 minutes, the ticks stay on the same clock times every day, across daylight-saving changes too. The ticker and the loop never stop on their own: keep the ticks going for as long as the session runs. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 
 - **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh --t0 @<T0>"` (T0 from setup, section 1 step 3), `description: "IRRM ticker"` and `timeout_ms: 1800000`. It ticks every 240 seconds by default. Keep its task id.
-- **Re-arm it:** a watch lasts at most 30 minutes, so the script ends itself after about 28 minutes. Its last tick line ends in `last`, or, if no tick fell in that time, it prints `rearm`. Then start it again with the same command, **before** anything else in that turn, including the loop for a `last` tick. Also start it again whenever its task ends or expires any other way. Start it with exactly the same command every time: it remembers the last tick it emitted, so a restart keeps the same 4-minute grid and never repeats a tick. Keep exactly one ticker running.
+- **Re-arm it:** a watch lasts at most 30 minutes, so the script ends itself after about 28 minutes. Its last tick line ends in `last`, or, if no tick fell in that time, it prints `rearm`. Then start it again with the same command, **before** anything else in that turn, including the loop for a `last` tick. Also start it again whenever its task ends or expires any other way. Start it with exactly the same command every time: it remembers the last tick it emitted, so a restart keeps the same 4-minute grid and never repeats a tick. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
 
 **What the ticker prints:**
 - `tick <n> <time>`, optionally followed by `late=<s>s` and `last`: a loop is due. Run one loop (below). A tick that arrives while a loop is still running waits for it to finish; then run its loop.

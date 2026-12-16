@@ -45,7 +45,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 ## 5. The ticker and one loop
 
-**Ticker:** `tasks/irrm-tick.sh 240 <ALIGN>` prints `tick <time>` at ALIGN plus each whole multiple of 240 seconds (4 minutes), `<time>` in epoch seconds. With ALIGN at 6:30:00am Pacific, the ticks fall on minutes 2, 6, … 58 of every hour: 6:30, 6:34, … 12:58, 1:02pm. The script computes the times itself and knows nothing else: not the market, and no state. Only upcoming times are used, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 6), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
+**Ticker:** `tasks/irrm-tick.sh 240 <ALIGN>` prints `tick HH:MM PT` (for example `tick 06:30 PT`) at ALIGN plus each whole multiple of 240 seconds (4 minutes). With ALIGN at 6:30:00am Pacific, the ticks fall on minutes 2, 6, … 58 of every hour: 6:30, 6:34, … 12:58, 1:02pm. The script computes the times itself and knows nothing else: not the market, and no state. Only upcoming times are used, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 6), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 
 - **Fix ALIGN** once, in setup (Bash): `TZ=America/Los_Angeles date -d 06:30 +%s`. Use the same value for every start and re-arm.
 - **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh 240 <ALIGN>"`, `description: "IRRM ticker"` and `timeout_ms` set so the watch expires 10 seconds after its last tick. Keep its task id.
@@ -55,7 +55,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 Each loop has these steps, in order. Each starts only after the one before it finishes.
 1. The main thread (the scheduled session) gets the current Pacific time.
-2. **Skip a stale tick.** A tick can be handled late, because it waited while a check was still running. If the current epoch time (Bash: `date +%s`) is already at least the tick's time plus 240, the tick is stale: a newer tick is already due and waiting. Do nothing more for a stale tick. It is not a loop, and it writes no text.
+2. **Skip a stale tick.** A tick can be handled late, because it waited while a check was still running. If the current Pacific time is already at least 4 minutes after the tick's time, the tick is stale: a newer tick is already due and waiting. Do nothing more for a stale tick. It is not a loop, and it writes no text.
 3. If a check or the end-of-day step is warranted, it starts a sub-agent to perform it. Then, if section 6 says the run ends, it ends the run.
 
 **Starting a sub-agent:** start a fresh general-purpose sub-agent on the Sonnet model, whatever model the session runs, naming both explicitly instead of relying on defaults. Start it in blocking mode, never in the background, so the main thread does nothing else until it finishes and gets its report within the loop's own turn. In Claude Code: the Agent tool with `subagent_type: "general-purpose"`, `model: "sonnet"` and `run_in_background: false`. Give it this prompt:

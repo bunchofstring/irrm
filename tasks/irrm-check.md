@@ -50,15 +50,14 @@ Outside these cases a loop does nothing. Nights, weekends and holidays are ordin
 
 **Ticker:** `tasks/irrm-tick.sh` prints one line at the exact time of each loop: T0 (6:30:00am Pacific on the first day) plus a whole multiple of 4 minutes, around the clock: … 6:30:00, 6:34:00, … 12:58:00, 1:02:00pm, 1:06:00pm, … Every tick time is computed from T0, never from the previous tick, so there is no drift and no jitter. Because an hour and a day are whole multiples of 4 minutes, the ticks stay on the same clock times every day, across daylight-saving changes too. The ticker and the loop never stop on their own: keep the ticks going for as long as the session runs. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 
-The script only emits ticks. It knows nothing about the market and keeps no state.
+The script only emits ticks. It knows nothing about the market, keeps no state and never ends on its own. Keeping it running is the main thread's job.
 
 - **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh --t0 <T0> --every 240"` (T0 from setup, section 1 step 3), `description: "IRRM ticker"` and `timeout_ms: 1800000`. Keep its task id.
-- **Re-arm it:** a watch lasts at most 30 minutes, so the script ends itself after about 28 minutes. Its last tick line ends in `last`, or, if no tick fell in that time, it prints `rearm`. Then start it again, **before** anything else in that turn, including the loop for a `last` tick. Also start it again whenever its task ends or expires any other way. Restart it with the same `--t0` and `--every`, plus `--after <time>`, where `<time>` is the time from the last tick line received. The grid stays the same, and no tick is repeated. If you no longer know the last tick's time, use `--after $(date +%s)`. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
+- **Re-arm it:** the main thread keeps the ticker running. Whenever the ticker's task ends, for any reason, start it again at once, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. The usual reason is the watch's time limit: a Monitor watch lasts at most 30 minutes, after which its command is killed and a notice says it ended or expired. Restart it with the same `--t0` and `--every`, plus `--after <time>`, where `<time>` is the time from the last tick line received. The grid stays the same, no tick is repeated, and a tick that fell due while no ticker was running is emitted at once. If you no longer know the last tick's time, use `--after $(date +%s)`. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
 
 **What the ticker prints:**
-- `tick <n> <time>`, optionally followed by `last`: a loop is due at `<time>`, in epoch seconds. Run one loop (below).
-- `rearm`: start the ticker again (above). No loop.
-- The ticker's task ending with a non-zero exit code: post the error, then start it again. If it keeps failing, post the error once and start it again at each later failure; never give up on it.
+- `tick <n> <time>`: a loop is due at `<time>`, in epoch seconds. Run one loop (below).
+- The ticker's task ending with exit code 2: the command was wrong, and the error message is in the task's output. Post the error once, fix the command, and start the ticker again. The watch's own expiry is not an error: just re-arm (above).
 
 Each loop has these steps, in order. Each starts only after the one before it finishes.
 1. The main thread (the scheduled session) gets the current Pacific time.

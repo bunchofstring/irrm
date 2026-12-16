@@ -5,8 +5,9 @@
 # now is skipped, so a restart with the same arguments never repeats a tick.
 set -euo pipefail
 
-period=${1:?usage: irrm-tick.sh SECONDS ALIGN}
-align=${2:?usage: irrm-tick.sh SECONDS ALIGN}
+usage='usage: irrm-tick.sh SECONDS ALIGN'
+period=${1:?$usage}
+align=${2:?$usage}
 
 # First upcoming time on the grid.
 next=$align

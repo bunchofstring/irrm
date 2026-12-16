@@ -12,7 +12,7 @@ IRRM is an AI-run paper-trading system for Donovan. On every trading day, a sche
 | `AGENTS.md` | Every AI agent in this repo | Persona, paper-only rules, denied actions, where skills live |
 | `strategy/` | Humans and agents | **`ACTIVE.md`**, the active strategies list: which strategies run, on which symbols |
 | `tasks/irrm-check.md` | The scheduled task | The loop: schedule, market hours, when a check is warranted, keep-alive |
-| `tasks/irrm-tick.sh` | The scheduled task | The ticker: prints a line at exact intervals from a start time, so every loop starts on time. Keeps no state |
+| `tasks/irrm-tick.sh` | The scheduled task | The ticker: prints a line every N minutes at the top of the minute, so every loop starts on time |
 | `tasks/irrm-check-procedure.md` | The check's sub-agent | The check: guardrails, dependencies, steps and end of day. Opened only when a check is warranted |
 | `.agents/skills/` | Agents, as needed | Skills, one folder each. Each skill keeps its details in files that load only when needed |
 
@@ -32,7 +32,7 @@ Open an interactive session in this repository and ask: *"Set up the IRRM dashbo
 Create a scheduled task with:
 - **Repository:** this repo.
 - **Connectors:** the ones from step 1.
-- **Schedule:** one run, shortly before a 6:30am Pacific open. The task then runs a loop at exactly 6:30am and every 4 minutes after it, around the clock. It performs a check in each loop during market hours and the end-of-day step after each close. It never ends itself, so do not schedule it to repeat: two runs at once would record every trade twice.
+- **Schedule:** one run, shortly before a 6:30am Pacific open. The task then runs a loop every 4 minutes at the top of the minute, around the clock. It performs a check in each loop during market hours and the end-of-day step after each close. It never ends itself, so do not schedule it to repeat: two runs at once would record every trade twice.
 - **Model:** a smaller, cheaper model is enough. The task only runs the loops; every check runs in a sub-agent on Sonnet.
 - **Prompt:** this text, with `<TBD>` replaced by the dashboard URL from step 2:
 

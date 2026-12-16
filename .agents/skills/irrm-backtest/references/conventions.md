@@ -57,8 +57,6 @@ Follow `irrm-paper-trading` for share rounding. Report returns in percent to 2 d
 
 Change these conventions only with a human maintainer's approval. Bump the version when you do, so older results can be told apart.
 
-v2 (2026-12-16): half days have 210 bars, not 211; `daily_bars` win over `minute_bars`; `data_issues` added.
-
 ## Report
 
 For each rule set and its benchmark, side by side:

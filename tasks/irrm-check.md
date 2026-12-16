@@ -52,17 +52,17 @@ Outside these cases a loop does nothing. Nights, weekends and holidays are ordin
 
 The script only emits ticks. It knows nothing about the market and keeps no state.
 
-- **Start it:** in Claude Code, the Monitor tool with `command: "TZ=America/Los_Angeles /home/user/irrm/tasks/irrm-tick.sh --t0 @<T0> --every 240"` (T0 from setup, section 1 step 3), `description: "IRRM ticker"` and `timeout_ms: 1800000`. Keep its task id.
-- **Re-arm it:** a watch lasts at most 30 minutes, so the script ends itself after about 28 minutes. Its last tick line ends in `last`, or, if no tick fell in that time, it prints `rearm`. Then start it again, **before** anything else in that turn, including the loop for a `last` tick. Also start it again whenever its task ends or expires any other way. Restart it with the same `--t0` and `--every`, plus `--after <time>`, where `<time>` is the time from the last tick line received, copied as printed. The grid stays the same, and no tick is repeated. If you no longer know the last tick's time, use `--after @$(date +%s)`. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
+- **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh --t0 <T0> --every 240"` (T0 from setup, section 1 step 3), `description: "IRRM ticker"` and `timeout_ms: 1800000`. Keep its task id.
+- **Re-arm it:** a watch lasts at most 30 minutes, so the script ends itself after about 28 minutes. Its last tick line ends in `last`, or, if no tick fell in that time, it prints `rearm`. Then start it again, **before** anything else in that turn, including the loop for a `last` tick. Also start it again whenever its task ends or expires any other way. Restart it with the same `--t0` and `--every`, plus `--after <time>`, where `<time>` is the time from the last tick line received. The grid stays the same, and no tick is repeated. If you no longer know the last tick's time, use `--after $(date +%s)`. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
 
 **What the ticker prints:**
-- `tick <n> <time>`, optionally followed by `last`: a loop is due at `<time>`. Run one loop (below).
+- `tick <n> <time>`, optionally followed by `last`: a loop is due at `<time>`, in epoch seconds. Run one loop (below).
 - `rearm`: start the ticker again (above). No loop.
 - The ticker's task ending with a non-zero exit code: post the error, then start it again. If it keeps failing, post the error once and start it again at each later failure; never give up on it.
 
 Each loop has these steps, in order. Each starts only after the one before it finishes.
 1. The main thread (the scheduled session) gets the current Pacific time.
-2. **Skip a stale tick.** A tick that arrives while a check is still running waits until the check finishes. If the current time is already at or after the tick's time plus 4 minutes, the tick is stale: a newer tick is already due and waiting. Do nothing more for a stale tick. It is not a loop, and it writes no text.
+2. **Skip a stale tick.** A tick that arrives while a check is still running waits until the check finishes. If the current epoch time (Bash: `date +%s`) is already at least the tick's time plus 240, the tick is stale: a newer tick is already due and waiting. Do nothing more for a stale tick. It is not a loop, and it writes no text.
 3. If a check or the end-of-day step is warranted, it starts a sub-agent to perform it.
 
 **Starting a sub-agent:** start a fresh general-purpose sub-agent on the Sonnet model, whatever model the session runs, naming both explicitly instead of relying on defaults. Start it in blocking mode, never in the background, so the main thread does nothing else until it finishes and gets its report within the loop's own turn. In Claude Code: the Agent tool with `subagent_type: "general-purpose"`, `model: "sonnet"` and `run_in_background: false`. Give it this prompt:

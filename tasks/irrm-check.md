@@ -1,11 +1,6 @@
 # IRRM check
 
-This is the scheduled task. It has three parts, and nothing else:
-1. **Generate timing signals.** `tasks/irrm-tick.sh` prints a tick when it starts, then every 4 minutes at the top of the minute (section 5).
-2. **When a timing signal is detected, determine whether a check is warranted** (section 4).
-3. **When a check is warranted, trigger it** in a sub-agent (section 5).
-
-It is intentionally ignorant of analysis, dashboards and trading. Work unattended.
+This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm Pacific close. Its only responsibilities are repetition, determining when a check is warranted, and triggering that check. It is intentionally ignorant of analysis, dashboards and trading. Work unattended.
 
 **Open `tasks/irrm-check-procedure.md` only when a check (or the end-of-day step) is warranted** (section 4).
 

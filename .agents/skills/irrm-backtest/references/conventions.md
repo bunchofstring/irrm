@@ -1,4 +1,4 @@
-# Backtest conventions (v1)
+# Backtest conventions (v2)
 
 These follow common institutional backtesting practice and the GIPS valuation and return rules. They remove the choices that otherwise make two backtests of the same scope disagree.
 
@@ -7,10 +7,13 @@ These follow common institutional backtesting practice and the GIPS valuation an
 - `minute_bars`: 1-minute regular-hours bars. `ts` is the bar's **start** time in UTC, so the bar stamped 12:40 PT covers 12:40:00–12:41:00. Its open is the first price after 12:40:00, and it is completed at 12:41. Convert to Pacific with `America/Los_Angeles`.
 - `daily_bars`: daily regular-hours bars, split-adjusted. `close` is the official close.
 - `earnings_dates`: earnings report dates.
+- `data_issues`: known data problems in the two bar tables that could not be corrected (stale daily opens, daily highs and lows that differ from the minute bars, missing minutes). Report every issue inside the range under Setup, and say how the backtest handled it.
+
+When `daily_bars` and `minute_bars` disagree, `daily_bars` win.
 
 Get dividends (ex-date and amount) and the 3-month Treasury bill yield from a read-only market-data tool, for example Alpha Vantage `DIVIDENDS` and `TREASURY_YIELD` (maturity 3month).
 
-Build 5-minute bars from the 1-minute bars when needed. Check coverage first: each full day has 390 1-minute bars and each half day has 211 (last bar 09:59 PT). Treat a day with any other count as a data gap and report it. Never fill a gap with data from outside the bar's time.
+Build 5-minute bars from the 1-minute bars when needed. Check coverage first: each full day has 390 1-minute bars and each half day has 210 (last bar 09:59 PT; there is no bar at or after the 10:00 PT close). Treat a day with any other count as a data gap and report it. Never fill a gap with data from outside the bar's time.
 
 ## Check grid
 - Checks run at Pacific clock times every 4 minutes from 06:30 (06:30, 06:34, …), plus the start time of every time window a rule set names (for example 09:00, 12:40, 12:50). The last check of a day is the last grid time before the close (13:00, or 10:00 on half days).

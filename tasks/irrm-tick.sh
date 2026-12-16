@@ -12,9 +12,8 @@
 #
 #   --t0     Time of tick 0. Required.
 #   --every  Seconds between ticks. Required.
-#   --after  Emit only ticks later than this. If some of them are already due
-#            at start, emit the latest of them at once and skip the older ones.
-#            Default: T0 - 1.
+#   --after  Emit only ticks later than this. Ticks that are already due at
+#            start are emitted at once, in order. Default: T0 - 1.
 #
 # Output: one line per tick, "tick <n> <time>".
 # Errors go to stderr with exit code 2.
@@ -41,16 +40,9 @@ int --t0 "$t0"; int --every "$every"
 (( every > 0 )) || die "--every must be above 0"
 if [[ -n "$after" ]]; then int --after "$after"; else after=$(( t0 - 1 )); fi
 
-# Latest tick already due (-1 if none), and first tick later than --after.
-due=-1
-(( EPOCHSECONDS >= t0 )) && due=$(( (EPOCHSECONDS - t0) / every ))
-first=0
-(( after >= t0 )) && first=$(( (after - t0) / every + 1 ))
-
-if (( due >= first )); then next=$due
-elif (( due + 1 > first )); then next=$(( due + 1 ))
-else next=$first
-fi
+# First tick later than --after.
+next=0
+(( after >= t0 )) && next=$(( (after - t0) / every + 1 ))
 
 while :; do
   target=$(( t0 + next * every ))

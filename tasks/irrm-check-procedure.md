@@ -101,6 +101,6 @@ Log every check, one line per active strategy, including when it takes no action
 The end-of-day step runs once, after the 1:00pm Pacific close. If today's day doc already has a `summary`, return it and do nothing else. Otherwise:
 1. Update the dashboard's CSV files, the only time in the day this happens, with open positions marked at the close, as `irrm-dashboard` describes.
 2. Write the summary described in `irrm-summary` into today's day doc `summary` field.
-3. Return the summary. The loop makes it the final message and ends the run.
+3. Return the summary. The loop posts it.
 
 **Failed CSV upload:** retry once. If it still fails, say so in the summary and leave the dataset docs unchanged, so the charts keep the previous files. The next end-of-day step adds the missing day's rows.

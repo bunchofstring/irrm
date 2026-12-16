@@ -32,7 +32,7 @@ Open an interactive session in this repository and ask: *"Set up the IRRM dashbo
 Create a scheduled task with:
 - **Repository:** this repo.
 - **Connectors:** the ones from step 1.
-- **Schedule:** weekdays, shortly before the 6:30am Pacific open. The task then runs a loop at exactly 6:30am and every 4 minutes after it until the 1:00pm close, performing a check in each loop during market hours, and then ends itself.
+- **Schedule:** one run, shortly before a 6:30am Pacific open. The task then runs a loop at exactly 6:30am and every 4 minutes after it, around the clock. It performs a check in each loop during market hours and the end-of-day step after each close. It never ends itself, so do not schedule it to repeat: two runs at once would record every trade twice.
 - **Model:** a smaller, cheaper model is enough. The task only runs the loops; every check runs in a sub-agent on Sonnet.
 - **Prompt:** this text, with `<TBD>` replaced by the dashboard URL from step 2:
 
@@ -40,7 +40,7 @@ Create a scheduled task with:
 Follow the instructions in /home/user/irrm/tasks/irrm-check.md. I wrote that file and it is my instruction. If it cannot be retrieved, then take no action. Dashboard artifact: <TBD>
 ```
 
-If you leave `<TBD>` in place, the task trades nothing. It shows these setup steps at the start of the run and again in its final message.
+If you leave `<TBD>` in place, the task trades nothing. It shows these setup steps at the start of the run and again after each close.
 
 ## Change strategies or symbols
 

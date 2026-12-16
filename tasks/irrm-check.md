@@ -10,9 +10,9 @@ Do these steps in order at the start of every scheduled session. Do not skip one
 
 1. **Start the keep-alive** (section 6).
 2. **Wait until T_WARMUP.** T_WARMUP is the market open minus half the loop period: 6:30am − 2 minutes = 6:28:00am Pacific. Do a foreground sleep until T_WARMUP. This sleep is allowed. If T_WARMUP has already passed, do not sleep. After the sleep ends, continue the steps below.
-3. **Make the schedule** (section 5): the list of today's loop times.
-4. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at the next upcoming time in the schedule, which is the 6:30:00am open when setup starts by T_WARMUP.
-5. **Print the ticker status** once: `Ticker started — task <id>, <count> times, <first>–<last> PT`. Write no state for it.
+3. **Fix ALIGN** (section 5): today's 6:30:00am Pacific in epoch seconds.
+4. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at ALIGN, the 6:30:00am open, when setup starts by T_WARMUP; otherwise at the next upcoming tick time.
+5. **Print the ticker status** once: `Ticker started — task <id>, every 4 min from 06:30 PT`. Write no state for it.
 6. **Let the ticker drive every loop.** Never run one without a tick line.
 
 ## 2. Inputs
@@ -45,17 +45,12 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 ## 5. The ticker and one loop
 
-**Schedule:** the loop times are those of the cron expression `2-58/4 * * * *` (minutes 2, 6, … 58 of every hour) in Pacific time, from 6:30am through 1:02pm, the first one at or after the 1:00pm close. The main thread makes the list once, in setup, as epoch seconds (Bash):
+**Ticker:** `tasks/irrm-tick.sh 4 <ALIGN>` prints `tick <time>` at ALIGN plus each whole multiple of 4 minutes, `<time>` in epoch seconds. With ALIGN at 6:30:00am Pacific, the ticks fall on minutes 2, 6, … 58 of every hour: 6:30, 6:34, … 12:58, 1:02pm. The script computes the times itself and knows nothing else: not the market, and no state. Only upcoming times are used, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 6), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 
-```
-seq $(TZ=America/Los_Angeles date -d 06:30 +%s) 240 $(TZ=America/Los_Angeles date -d 13:02 +%s)
-```
-
-**Ticker:** `tasks/irrm-tick.sh <times>` takes the schedule inline, one argument per time, and prints `tick <time>` at each upcoming time, `<time>` in epoch seconds. A time at or before now is skipped, so a restart with the same list never repeats a tick. It ends after the last time. The script does nothing else: it knows nothing about the market and keeps no state. Keeping it running until the run ends (section 6), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
-
-- **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh <times>"`, where `<times>` is the whole schedule separated by spaces, `description: "IRRM ticker"` and `timeout_ms` set so the watch expires 10 seconds after its last tick. Keep its task id.
-- **Set the watch's timeout** each time you start the ticker. A watch lasts at most 30 minutes, so its last tick is the latest scheduled time `t` with `t + 10` no later than now + 1800 seconds. Set `timeout_ms` to `(t + 10 − now) × 1000`. In Bash, with the schedule in `$TIMES`: `now=$(date +%s); for t in $TIMES; do (( t + 10 <= now + 1800 )) && last=$t; done; echo $(( (last + 10 - now) * 1000 ))`. If no upcoming time falls in that window, use 1800000. The watch then ends just after a tick, which leaves almost a whole period to re-arm before the next one.
-- **Re-arm it:** whenever the ticker's task ends while the schedule still has an upcoming time, start it again at once with the same command and a newly set timeout, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. The usual reason is the watch's own expiry, just after its last tick: its command is killed and a notice says it expired. A time that passes while no ticker is running gets no tick. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
+- **Fix ALIGN** once, in setup (Bash): `TZ=America/Los_Angeles date -d 06:30 +%s`. Use the same value for every start and re-arm.
+- **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh 4 <ALIGN>"`, `description: "IRRM ticker"` and `timeout_ms` set so the watch expires 10 seconds after its last tick. Keep its task id.
+- **Set the watch's timeout** each time you start the ticker. A watch lasts at most 30 minutes, so its last tick is the latest tick time `t` with `t + 10` no later than now + 1800 seconds. Set `timeout_ms` to `(t + 10 − now) × 1000`. In Bash: `now=$(date +%s); t=$(( ALIGN + (now + 1790 - ALIGN) / 240 * 240 )); echo $(( (t + 10 - now) * 1000 ))`, with ALIGN filled in. If `t` is not after now, use 1800000. The watch then ends just after a tick, which leaves almost a whole period to re-arm before the next one.
+- **Re-arm it:** whenever the ticker's task ends before the run ends, start it again at once with the same command and a newly set timeout, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. The usual reason is the watch's own expiry, just after its last tick: its command is killed and a notice says it expired. A tick time that passes while no ticker is running gets no tick. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
 - **A failed start:** if the ticker's task ends at once with an error (its output says why), post the error once, fix the command and start it again.
 
 Each loop has these steps, in order. Each starts only after the one before it finishes.

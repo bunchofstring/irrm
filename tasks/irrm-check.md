@@ -1,7 +1,7 @@
 # IRRM check
 
 This is the scheduled task. It has three parts, and nothing else:
-1. **Generate timing signals.** `tasks/irrm-tick.sh` prints a tick every 4 minutes, at the top of the minute (section 5).
+1. **Generate timing signals.** `tasks/irrm-tick.sh` prints a tick when it starts, then every 4 minutes at the top of the minute (section 5).
 2. **When a timing signal is detected, determine whether a check is warranted** (section 4).
 3. **When a check is warranted, trigger it** in a sub-agent (section 5).
 
@@ -15,7 +15,7 @@ Do these steps in order at the start of every scheduled session. Do not skip one
 
 1. **Start the keep-alive** (section 6).
 2. **Wait until the market opens.** Do a foreground sleep until market open. This sleep is allowed. After the sleep ends, continue the steps below.
-3. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at the next 4-minute mark.
+3. **Start the ticker** (section 5). Do not run a loop yourself: the ticker sends its first tick at once, just after the open.
 4. **Print the ticker status** once: `Ticker started — task <id>, every 4 min`. Write no state for it.
 5. **Let the ticker drive every loop.** Never run one without a tick line.
 
@@ -52,7 +52,7 @@ Outside these cases a loop does nothing. Nights, weekends and holidays are ordin
 
 ## 5. The ticker and one loop
 
-**Ticker:** `tasks/irrm-tick.sh 4` prints `tick <time>` every 4 minutes, at the top of the minute: at each clock minute divisible by 4 (… 6:28, 6:32, 6:36, … 12:56, 1:00pm, …), around the clock. `<time>` is the tick's time in epoch seconds. The script does nothing else: it knows nothing about the market, keeps no state and never ends on its own. Keeping it running is the main thread's job. The ticker and the loop never stop on their own: keep the ticks going for as long as the session runs. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
+**Ticker:** `tasks/irrm-tick.sh 4` prints `tick <time>` as soon as it starts, then every 4 minutes at the top of the minute: at each clock minute divisible by 4 (… 6:28, 6:32, 6:36, … 12:56, 1:00pm, …), around the clock. `<time>` is the tick's time in epoch seconds. The script does nothing else: it knows nothing about the market, keeps no state and never ends on its own. Keeping it running is the main thread's job. The ticker and the loop never stop on their own: keep the ticks going for as long as the session runs. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 
 - **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh 4"`, `description: "IRRM ticker"` and `timeout_ms: 1800000`. Keep its task id.
 - **Re-arm it:** whenever the ticker's task ends, for any reason, start it again at once with the same command, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. The usual reason is the watch's time limit: a Monitor watch lasts at most 30 minutes, after which its command is killed and a notice says it expired. A tick time that passes while no ticker is running gets no tick. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.

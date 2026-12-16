@@ -9,9 +9,9 @@ This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop iteration skips this section.
 
 1. **Start the keep-alive** (section 6).
-2. **Wait until the market opens.** Do a foreground sleep until market open. This sleep is allowed. After the sleep ends, continue the steps below.
+2. **Wait until T_WARMUP.** T_WARMUP is the market open minus half the loop period: 6:30am − 2 minutes = 6:28:00am Pacific. Do a foreground sleep until T_WARMUP. This sleep is allowed. If T_WARMUP has already passed, do not sleep. After the sleep ends, continue the steps below.
 3. **Make the schedule** (section 5): the list of today's loop times.
-4. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at the next upcoming time in the schedule.
+4. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at the next upcoming time in the schedule, which is the 6:30:00am open when setup starts by T_WARMUP.
 5. **Print the ticker status** once: `Ticker started — task <id>, <count> times, <first>–<last> PT`. Write no state for it.
 6. **Let the ticker drive every loop.** Never run one without a tick line.
 

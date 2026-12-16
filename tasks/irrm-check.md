@@ -10,9 +10,10 @@ Do these steps in order at the start of every scheduled session. Do not skip one
 
 1. **Start the keep-alive** (section 6).
 2. **Wait until the market opens.** Do a foreground sleep until market open. This sleep is allowed. After the sleep ends, continue the steps below.
-3. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at the next 4-minute mark.
-4. **Print the ticker status** once: `Ticker started — task <id>, every 4 min`. Write no state for it.
-5. **Let the ticker drive every loop.** Never run one without a tick line.
+3. **Make the schedule** (section 5): the list of today's loop times.
+4. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at the next upcoming time in the schedule.
+5. **Print the ticker status** once: `Ticker started — task <id>, <count> times, <first>–<last> PT`. Write no state for it.
+6. **Let the ticker drive every loop.** Never run one without a tick line.
 
 ## 2. Inputs
 
@@ -44,10 +45,16 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 ## 5. The ticker and one loop
 
-**Ticker:** `tasks/irrm-tick.sh 4` prints `tick <time>` every 4 minutes, at the top of the minute: at each clock minute divisible by 4 (… 6:28, 6:32, 6:36, … 12:56, 1:00pm, …), around the clock. `<time>` is the tick's time in epoch seconds. The script does nothing else: it knows nothing about the market, keeps no state and never ends on its own. Keeping it running until the run ends (section 6), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
+**Schedule:** the loop times are those of the cron expression `2-58/4 * * * *` (minutes 2, 6, … 58 of every hour) in Pacific time, from 6:30am through 1:02pm, the first one at or after the 1:00pm close. The main thread makes the list once, in setup, as epoch seconds (Bash):
 
-- **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh 4"`, `description: "IRRM ticker"` and `timeout_ms: 1800000`. Keep its task id.
-- **Re-arm it:** whenever the ticker's task ends, for any reason, start it again at once with the same command, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. The usual reason is the watch's time limit: a Monitor watch lasts at most 30 minutes, after which its command is killed and a notice says it expired. A tick time that passes while no ticker is running gets no tick. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
+```
+seq $(TZ=America/Los_Angeles date -d 06:30 +%s) 240 $(TZ=America/Los_Angeles date -d 13:02 +%s)
+```
+
+**Ticker:** `tasks/irrm-tick.sh <times>` takes the schedule inline, one argument per time, and prints `tick <time>` at each upcoming time, `<time>` in epoch seconds. A time at or before now is skipped, so a restart with the same list never repeats a tick. It ends after the last time. The script does nothing else: it knows nothing about the market and keeps no state. Keeping it running until the run ends (section 6), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
+
+- **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh <times>"`, where `<times>` is the whole schedule separated by spaces, `description: "IRRM ticker"` and `timeout_ms: 1800000`. Keep its task id.
+- **Re-arm it:** whenever the ticker's task ends while the schedule still has an upcoming time, start it again at once with the same command, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. The usual reason is the watch's time limit: a Monitor watch lasts at most 30 minutes, after which its command is killed and a notice says it expired. A time that passes while no ticker is running gets no tick. Keep exactly one ticker running: if more than one is running, stop the newer ones with TaskStop.
 - **A failed start:** if the ticker's task ends at once with an error (its output says why), post the error once, fix the command and start it again.
 
 Each loop has these steps, in order. Each starts only after the one before it finishes.
@@ -71,7 +78,7 @@ For the end-of-day step, replace "ONE IRRM check" with "the IRRM end-of-day step
 ## 7. Silence
 
 Every line the main thread writes is re-read at each later loop, so it displays text only:
-- **once at setup,** the ticker status line (section 1, step 4).
+- **once at setup,** the ticker status line (section 1, step 5).
 - **to report an error:** a ticker that could not be started or that failed, a missing dashboard URL or dependency (and why), a sub-agent that fails, or a sub-agent line that reports an error or END RUN (post the reason).
 - **in the final message,** which names any missing dependency, including any a check reported.
 

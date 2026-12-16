@@ -17,8 +17,6 @@ fi
 
 while :; do
   (( next > EPOCHSECONDS )) && sleep $(( next - EPOCHSECONDS ))
-  tick=$next
-  next=$(( tick + period ))
-  # A tick that is not printed before the next one is due is stale: skip it.
-  (( EPOCHSECONDS < next )) && printf 'tick %(%H:%M)T PT\n' "$tick"
+  printf 'tick %(%H:%M)T PT\n' "$next"
+  next=$(( next + period ))
 done

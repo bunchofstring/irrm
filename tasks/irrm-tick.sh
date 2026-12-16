@@ -20,8 +20,9 @@
 #   --every  Seconds between ticks. Default: 240.
 #   --for    Run for at most this many seconds, then end. Keep it below the
 #            watch's timeout. Default: 1680 (28 minutes).
-#   --grace  On a restart, a tick that is at most this many seconds overdue
-#            and was not emitted yet is emitted at once. Older ones are
+#   --grace  At start, a tick that is at most this many seconds overdue and
+#            was not emitted yet is emitted at once, so a ticker started just
+#            after a tick time still fires it. On a restart, older ones are
 #            reported as missed. Default: 60.
 #   --state  File that holds the index of the last tick emitted.
 #            Default: /tmp/irrm-tick-<T0 epoch>-<EVERY>.last
@@ -33,7 +34,7 @@
 #                                                the script now ends
 #   missed <first>-<last>                        ticks skipped while no script
 #                                                was running
-# A tick that was emitted late, on a restart, ends in "late=<s>s".
+# A tick emitted more than a second late, at start, ends in "late=<s>s".
 # Errors go to stderr with a non-zero exit code.
 
 set -euo pipefail
@@ -98,7 +99,7 @@ next=$(( due + 1 ))
 late_ns=0
 if (( due >= 0 && due > last )); then
   late_ns=$(( start - (t0_ns + due * every_ns) ))
-  if (( last >= 0 && late_ns <= grace * NS )); then next=$due; fi
+  if (( late_ns <= grace * NS )); then next=$due; fi
 fi
 (( next > last )) || next=$(( last + 1 ))
 if (( last >= 0 && next - 1 > last )); then

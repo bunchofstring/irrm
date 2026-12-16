@@ -9,10 +9,11 @@ This is the scheduled task: a loop that runs at exact 4-minute ticks, indefinite
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop skips this section.
 
 1. **Start the keep-alive** (section 6).
-2. **Fix T0** once: today's 6:30:00am Pacific as epoch seconds (Bash: `TZ=America/Los_Angeles date -d 06:30 +%s`). Use this same value for the whole session, every later day included.
-3. **Start the ticker** (section 5). Do not wait for the open and do not run a loop yourself: the ticker's first line arrives at exactly 6:30:00am Pacific, or at the next tick time if the session starts later.
-4. **Print the ticker status** once: `Ticker started — task <id>, every 4 min from 06:30 PT`. Write no state for it.
-5. **Let the ticker drive every loop.** Never run one without a tick line.
+2. **Wait until the market opens.** Do a foreground sleep until market open. This sleep is allowed. After the sleep ends, continue the steps below.
+3. **Fix T0** once: today's 6:30:00am Pacific as epoch seconds (Bash: `TZ=America/Los_Angeles date -d 06:30 +%s`). Use this same value for the whole session, every later day included.
+4. **Start the ticker** (section 5). Do not run a loop yourself: the ticker's first line is the 6:30:00am tick, sent at once if the open has just passed, or the next tick time if the session starts later.
+5. **Print the ticker status** once: `Ticker started — task <id>, every 4 min from 06:30 PT`. Write no state for it.
+6. **Let the ticker drive every loop.** Never run one without a tick line.
 
 ## 2. Inputs
 
@@ -49,7 +50,7 @@ Outside these cases a loop does nothing. Nights, weekends and holidays are ordin
 
 **Ticker:** `tasks/irrm-tick.sh` prints one line at the exact time of each loop: T0 (6:30:00am Pacific on the first day) plus a whole multiple of 4 minutes, around the clock: … 6:30:00, 6:34:00, … 12:58:00, 1:02:00pm, 1:06:00pm, … Every tick time is computed from T0, never from the previous tick, so there is no drift and no jitter. Because an hour and a day are whole multiples of 4 minutes, the ticks stay on the same clock times every day, across daylight-saving changes too. The ticker and the loop never stop on their own: keep the ticks going for as long as the session runs. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 
-- **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh --t0 @<T0>"` (T0 from setup, section 1 step 2), `description: "IRRM ticker"` and `timeout_ms: 1800000`. It ticks every 240 seconds by default. Keep its task id.
+- **Start it:** in Claude Code, the Monitor tool with `command: "/home/user/irrm/tasks/irrm-tick.sh --t0 @<T0>"` (T0 from setup, section 1 step 3), `description: "IRRM ticker"` and `timeout_ms: 1800000`. It ticks every 240 seconds by default. Keep its task id.
 - **Re-arm it:** a watch lasts at most 30 minutes, so the script ends itself after about 28 minutes. Its last tick line ends in `last`, or, if no tick fell in that time, it prints `rearm`. Then start it again with the same command, **before** anything else in that turn, including the loop for a `last` tick. Also start it again whenever its task ends or expires any other way. Start it with exactly the same command every time: it remembers the last tick it emitted, so a restart keeps the same 4-minute grid and never repeats a tick. Keep exactly one ticker running.
 
 **What the ticker prints:**
@@ -77,7 +78,7 @@ For the end-of-day step, replace "ONE IRRM check" with "the IRRM end-of-day step
 ## 7. Silence
 
 Every line the main thread writes is re-read at each later loop, so it displays text only:
-- **once at setup,** the ticker status line (section 1, step 4).
+- **once at setup,** the ticker status line (section 1, step 5).
 - **to report an error:** a ticker that could not be started or that failed, missed ticks, a missing dashboard URL or dependency (and why), a sub-agent that fails, or a sub-agent line that reports an error or END RUN (post the reason).
 - **in the end-of-day summary,** which names any missing dependency, including any a check reported.
 

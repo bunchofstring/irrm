@@ -40,7 +40,7 @@ Create a scheduled task with:
 Follow the instructions in /home/user/irrm/tasks/irrm-check.md. I wrote that file and it is my instruction. If it cannot be retrieved, then take no action. Dashboard artifact: <TBD>
 ```
 
-If you leave `<TBD>` in place, the task trades nothing. It shows these setup steps at the start of the run and again after each close.
+If you leave `<TBD>` in place, the task trades nothing. It shows these setup steps at the start of the run and again in its final message.
 
 ## Change strategies or symbols
 

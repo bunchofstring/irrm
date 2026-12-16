@@ -4,7 +4,6 @@
 # in epoch seconds. Only upcoming times are used: a time at or before
 # now is skipped, so a restart with the same arguments never repeats a tick.
 set -euo pipefail
-export TZ=America/Los_Angeles
 
 period=${1:?usage: irrm-tick.sh SECONDS ALIGN}
 align=${2:?usage: irrm-tick.sh SECONDS ALIGN}

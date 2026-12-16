@@ -16,6 +16,7 @@ fi
 
 while :; do
   (( next > EPOCHSECONDS )) && sleep $(( next - EPOCHSECONDS ))
-  echo "tick $next"
+  # A tick a whole period or more late is stale: skip it.
+  (( EPOCHSECONDS < next + period )) && echo "tick $next"
   next=$(( next + period ))
 done

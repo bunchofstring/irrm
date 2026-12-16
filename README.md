@@ -12,7 +12,7 @@ IRRM is an AI-run paper-trading system for Donovan. On every trading day, a sche
 | `AGENTS.md` | Every AI agent in this repo | Persona, paper-only rules, denied actions, where skills live |
 | `strategy/` | Humans and agents | **`ACTIVE.md`**, the active strategies list: which strategies run, on which symbols |
 | `tasks/irrm-check.md` | The scheduled task | The loop: schedule, market hours, when a check is warranted, keep-alive |
-| `tasks/irrm-tick.sh` | The scheduled task | The ticker: prints a line at 6:30am Pacific plus each whole 4 minutes, so every loop starts on time |
+| `tasks/irrm-tick.sh` | The scheduled task | The ticker: prints a line at exact intervals from a start time, so every loop starts on time. Keeps no state |
 | `tasks/irrm-check-procedure.md` | The check's sub-agent | The check: guardrails, dependencies, steps and end of day. Opened only when a check is warranted |
 | `.agents/skills/` | Agents, as needed | Skills, one folder each. Each skill keeps its details in files that load only when needed |
 

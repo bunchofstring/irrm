@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # irrm-tick.sh SECONDS ALIGN
 # Print "tick HH:MM ZONE" at ALIGN + k * SECONDS (k = 0, 1, 2, ...), with ALIGN
-# in epoch seconds. Only upcoming times are used: a time at or before
-# now is skipped, so a restart with the same arguments never repeats a tick.
+# in epoch seconds. The first tick is the first upcoming time, so a restart
+# with the same arguments never repeats a tick. Needs bash 5.0 or later.
 set -euo pipefail
 
 usage='usage: irrm-tick.sh SECONDS ALIGN'

@@ -1,6 +1,6 @@
 # IRRM
 
-IRRM is an AI-run paper-trading system for Donovan. On every trading day, a scheduled task runs a check every 4 minutes. Each check applies several trading strategies side by side to live market data and records hypothetical trades in a dashboard. After the close, it posts a summary that compares the strategies.
+IRRM is an AI-run paper-trading system for Donovan. On every trading day, a scheduled task runs a check every 4 minutes, at exact times set by a small bash ticker. Each check applies several trading strategies side by side to live market data and records hypothetical trades in a dashboard. After the close, it posts a summary that compares the strategies.
 
 **It never trades real money.** It uses read-only market data, and every trade is recorded only in the dashboard. Any change to how it behaves needs a human maintainer's approval.
 
@@ -12,6 +12,7 @@ IRRM is an AI-run paper-trading system for Donovan. On every trading day, a sche
 | `AGENTS.md` | Every AI agent in this repo | Persona, paper-only rules, denied actions, where skills live |
 | `strategy/` | Humans and agents | **`ACTIVE.md`**, the active strategies list: which strategies run, on which symbols |
 | `tasks/irrm-check.md` | The scheduled task | The loop: schedule, market hours, when a check is warranted, keep-alive |
+| `tasks/irrm-tick.sh` | The scheduled task | The ticker: prints a line at 6:30am Pacific plus each whole 4 minutes, so every loop starts on time |
 | `tasks/irrm-check-procedure.md` | The check's sub-agent | The check: guardrails, dependencies, steps and end of day. Opened only when a check is warranted |
 | `.agents/skills/` | Agents, as needed | Skills, one folder each. Each skill keeps its details in files that load only when needed |
 
@@ -31,7 +32,7 @@ Open an interactive session in this repository and ask: *"Set up the IRRM dashbo
 Create a scheduled task with:
 - **Repository:** this repo.
 - **Connectors:** the ones from step 1.
-- **Schedule:** weekdays, shortly before the 6:30am Pacific open. The task then runs a loop every 4 minutes until the 1:00pm close, performing a check in each loop during market hours, and then ends itself.
+- **Schedule:** weekdays, shortly before the 6:30am Pacific open. The task then runs a loop at exactly 6:30am and every 4 minutes after it until the 1:00pm close, performing a check in each loop during market hours, and then ends itself.
 - **Model:** a smaller, cheaper model is enough. The task only runs the loops; every check runs in a sub-agent on Sonnet.
 - **Prompt:** this text, with `<TBD>` replaced by the dashboard URL from step 2:
 

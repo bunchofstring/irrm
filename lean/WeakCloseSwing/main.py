@@ -50,6 +50,24 @@ class NextOpenFillModel(FillModel):
         return fill
 
 
+class MonthlyRateModel:
+    """Risk-free rate from a monthly yield table; a month missing from the table reuses
+    the latest month before it."""
+
+    def __init__(self, path):
+        self.rates = {}
+        for line in open(path):
+            f = line.strip().split(",")
+            if len(f) == 2 and f[0][:4].isdigit():
+                self.rates[f[0][:7]] = float(f[1]) / 100
+        self.months = sorted(self.rates)
+
+    def get_interest_rate(self, date):
+        m = f"{date.year:04d}-{date.month:02d}"
+        known = [x for x in self.months if x <= m]
+        return self.rates[known[-1]] if known else 0.0
+
+
 class IrrmWeakCloseSwing(QCAlgorithm):
 
     def initialize(self):
@@ -68,6 +86,14 @@ class IrrmWeakCloseSwing(QCAlgorithm):
         eq.set_leverage(1)
         self.sym = eq.symbol
         self.set_benchmark(self.sym)
+        # Risk-free rate for LEAN's Sharpe/Sortino: 3-month T-bill yields, as the conventions
+        # use (an Alpha Vantage TREASURY_YIELD csv: timestamp,value in percent, monthly).
+        # Without it LEAN uses its default, the Fed primary credit rate.
+        tbill = self.get_parameter("tbill_csv", "")
+        self.rf_model = MonthlyRateModel(tbill) if tbill else None
+        if self.rf_model:
+            self.set_risk_free_interest_rate_model(self.rf_model)
+        self.day_equity = {}          # LEAN's portfolio value at each session's last bar
 
         # Official daily closes from the exporter's daily file.
         path = self.get_parameter("daily_zip", f"{Globals.data_folder}/equity/usa/daily/{ticker.lower()}.zip")
@@ -119,6 +145,7 @@ class IrrmWeakCloseSwing(QCAlgorithm):
             p = self.last_close if self.last_close is not None else self.prior_close(d, 1)
             self.check(d, off, p, bar)
         self.last_close = bar.close
+        self.day_equity[d] = self.portfolio.total_portfolio_value
 
     def check(self, d, off, p, bar):
         if self.entry:
@@ -155,7 +182,27 @@ class IrrmWeakCloseSwing(QCAlgorithm):
                  f"{fill:.6f},{e['qty']},{ret:.8f},{e['qty'] * (fill - e['price']):.4f},{reason},{e['why']}")
         self.entry = None
 
+    def conventions_ratios(self):
+        """Sharpe and Sortino as irrm-backtest conventions define them: on excess returns
+        over trading days (equity at each session's close), annualized with 252.
+        LEAN's built-in ratios use calendar-day samples and other formulas."""
+        days = sorted(self.day_equity)
+        prev, ex = 5.0 * SCALE, []
+        for d in days:
+            e = self.day_equity[d]
+            rf = self.rf_model.get_interest_rate(d) / 252 if self.rf_model else 0.0
+            ex.append(e / prev - 1 - rf)
+            prev = e
+        n = len(ex)
+        m = sum(ex) / n
+        sd = (sum((x - m) ** 2 for x in ex) / (n - 1)) ** 0.5
+        down = (sum(min(x, 0) ** 2 for x in ex) / n) ** 0.5
+        return n, m / sd * 252 ** 0.5, m / down * 252 ** 0.5
+
     def on_end_of_algorithm(self):
+        n, sharpe, sortino = self.conventions_ratios()
+        self.log(f"CONVENTIONS sessions={n} sharpe={sharpe:.3f} sortino={sortino:.3f} "
+                 f"risk_free={'T-bill csv' if self.rf_model else 'none'}")
         if self.entry:
             self.log(f"OPEN,{self.entry}")
         n = len(self.trades)

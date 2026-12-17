@@ -2,7 +2,7 @@
 
 This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm Pacific close. Its only responsibilities are repetition, determining when a check is warranted, and triggering that check. It is intentionally ignorant of analysis, dashboards and trading. Work unattended.
 
-**Open `tasks/irrm-check-procedure.md` only when a check (or the end-of-day step) is warranted** (section 4).
+**Do not read or inspect `tasks/irrm-check-procedure.md` in any way.** That file is only needed within the check operation that typically occurs in a sub-agent.
 
 ## 1. Setup (main thread, once per session)
 
@@ -54,13 +54,17 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 Each loop has two steps. The second starts only after the first finishes.
 1. The main thread (the scheduled session) gets the current Pacific time.
-2. If a check or the end-of-day step is warranted, it starts a sub-agent to perform it. Then, if section 6 says the run ends, it ends the run.
+2. If a check or the end-of-day step is warranted, it delegates that to a sub-agent. Then, if section 6 says the run ends, it ends the run.
 
-**Starting a sub-agent:** start a fresh general-purpose sub-agent on the Sonnet model, whatever model the session runs, naming both explicitly instead of relying on defaults. Start it in blocking mode, never in the background, so the main thread does nothing else until it finishes and gets its report within the loop's own turn. In Claude Code: the Agent tool with `subagent_type: "general-purpose"`, `model: "sonnet"` and `run_in_background: false`. Give it this prompt:
+**Starting a sub-agent:** start a fresh general-purpose sub-agent on the Sonnet model, whatever model the session runs, naming both explicitly instead of relying on defaults. Start it in blocking mode, never in the background, so the main thread does nothing else until it finishes and gets its report within the loop's own turn. In Claude Code: the Agent tool with `subagent_type: "general-purpose"`, `model: "sonnet"` and `run_in_background: false`. Give it a complete prompt that strictly follows this template:
 
-> Run ONE IRRM check as `tasks/irrm-check-procedure.md` describes. Dashboard artifact: `<url>`. Do not sleep, start background commands or change the loop.
+> Run [OPERATION] as `tasks/irrm-check-procedure.md` describes. Dashboard artifact: [URL]. Do not sleep, start background commands or change the loop.
 
-For the end-of-day step, replace "ONE IRRM check" with "the IRRM end-of-day step". For a check, if the previous check's line named a folder of unwritten JSON files, add "Unwritten batch: `<folder>`."
+Fill in template values:
+- When a check is warranted, OPERATION is "ONE IRRM check".
+- At the end of day, OPERATION is "IRRM end-of-day step".
+- If the previous check's line named a folder of unwritten JSON files, append "Unwritten batch: [FOLDER]." to the end of the prompt.
+- URL is in the main thread's context.
 
 **What comes back:** a check returns ONE line that ends in CONTINUE or END RUN, for example `08:37 PT — no trades, no errors — CONTINUE`. The end-of-day step returns the day's summary, which becomes the final message.
 

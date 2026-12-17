@@ -9,11 +9,10 @@ This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop iteration skips this section.
 
 1. **Start the keep-alive** (section 6).
-2. **Wait until T_WARMUP.** T_WARMUP is the market open minus half the loop period: 6:30am − 2 minutes = 6:28:00am Pacific. Do a foreground sleep until T_WARMUP. This sleep is allowed. If T_WARMUP has already passed, do not sleep. After the sleep ends, continue the steps below.
-3. **Fix ALIGN** (section 5): today's 06:30:00 in the machine's default time zone (UTC), in epoch seconds.
-4. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at the next upcoming tick time, which is the 6:30:00am Pacific open when setup starts by T_WARMUP.
-5. **Print the ticker status** once: `Ticker started — task <id>, every 4 min from 06:30 PT`. Write no state for it.
-6. **Let the ticker drive every loop.** Never run one without a tick line.
+2. **Fix ALIGN** (section 5): today's 06:30:00 in the machine's default time zone (UTC), in epoch seconds.
+3. **Start the ticker** (section 5). Do not run a loop yourself: the first tick arrives at the next upcoming tick time. Ticks before the open run loops in which no check is warranted.
+4. **Print the ticker status** once: `Ticker started — task <id>, every 4 min, first tick <HH:MM> PT`. Write no state for it.
+5. **Let the ticker drive every loop.** Never run one without a tick line.
 
 ## 2. Inputs
 
@@ -74,7 +73,7 @@ For the end-of-day step, replace "ONE IRRM check" with "the IRRM end-of-day step
 ## 7. Silence
 
 Every line the main thread writes is re-read at each later loop, so it displays text only:
-- **once at setup,** the ticker status line (section 1, step 5).
+- **once at setup,** the ticker status line (section 1, step 4).
 - **to report an error:** a ticker that could not be started or that failed, a missing dashboard URL or dependency (and why), a sub-agent that fails, or a sub-agent line that reports an error or END RUN (post the reason).
 - **in the final message,** which names any missing dependency, including any a check reported.
 

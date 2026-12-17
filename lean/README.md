@@ -127,3 +127,6 @@ In this repo's cloud session (LEAN engine `quantconnect/lean:latest`, Docker):
 - The exporter's writers passed unit tests: format, New York time with daylight saving, daily rows, and an existing map file left alone.
 - The strategy ran end to end on **synthetic** AMZN-shaped minute bars written by those same writers (2025-01-21 to 2025-06-30). That gave 160 trades (106 BOUNCE, 54 TREND). Exits by reason: 106 initial stop, 4 trailing stop, 26 take-profit and 24 end-of-day. Orders reconciled: 160 buys + 160 stops + 50 market exits = 370.
 - The synthetic numbers say nothing about the strategy's edge. The session had no BigQuery credentials for the export, so a real-data run is the first thing to do on your machine.
+
+## Also here: weak-close swing on real data
+`WeakCloseSwing/` ports `strategy/references/weak-close-swing.md`. It fills at the next 1-minute open as conventions v1 require, and includes `report.py` for the conventions report. On real AMZN data from BigQuery (2020-11-02 to 2026-11-30), it reproduces the original backtest: 358 trades, t 1.99, the −33.86% drawdown on the same dates, and +98.75% total against +98.97%. See `WeakCloseSwing/README.md`.

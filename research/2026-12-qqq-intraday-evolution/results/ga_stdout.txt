@@ -1,0 +1,161 @@
+
+=== generation 0  (variants evaluated so far: 8)
+    8 seed strategies, one per family
+  S08 dailydip IS Sharpe -0.26 tot   +9.3% dd  -3.3% n=  65 | OOS Sharpe -1.20 tot  -2.2%
+  S01 orb      IS Sharpe -0.28 tot   +3.6% dd -12.6% n= 609 | OOS Sharpe -0.97 tot  -3.1%
+  S03 macd     IS Sharpe -0.46 tot   +3.8% dd  -9.2% n= 636 | OOS Sharpe -2.16 tot  -6.2%
+  S06 pmmom    IS Sharpe -0.73 tot   +0.7% dd  -6.9% n= 426 | OOS Sharpe -1.48 tot  -2.1%
+  S05 gapfill  IS Sharpe -0.76 tot   -8.9% dd -14.1% n= 213 | OOS Sharpe -0.31 tot  +2.5%
+  S02 dip      IS Sharpe -1.40 tot  -14.3% dd -18.2% n= 532 | OOS Sharpe -1.34 tot  -3.5%
+  S07 squeeze  IS Sharpe -1.80 tot  -12.9% dd -13.7% n= 586 | OOS Sharpe -2.66 tot  -4.7%
+  S04 rsi      IS Sharpe -2.20 tot  -22.8% dd -24.6% n=1783 | OOS Sharpe -2.29 tot  -9.3%
+
+=== generation 1  (variants evaluated so far: 255)
+    refactor S01 (orb): IS Sharpe -0.28 -> +0.12 by changing vmax=0.016, win_start=0
+    refactor S02 (dip): IS Sharpe -1.40 -> -0.81 by changing vmin=0.012
+    refactor S03 (macd): IS Sharpe -0.46 -> -0.25 by changing macd_min=None
+    refactor S04 (rsi): IS Sharpe -2.20 -> -1.29 by changing max_trades=1
+    refactor S05 (gapfill): IS Sharpe -0.76 -> -0.52 by changing trend_dir=-1, vmin=0.006, max_trades=3
+    refactor S06 (pmmom): IS Sharpe -0.73 -> -0.33 by changing win_start=10, stop_atr=6.0, rsi2_max=35
+    refactor S07 (squeeze): IS Sharpe -1.80 -> -0.83 by changing bb_n=40, rsi2_max=90
+    refactor S08 (dailydip): IS Sharpe -0.26 -> +0.02 by changing th=15, win_len=180
+    death S03 (macd, IS Sharpe -0.25): Sharpe<0
+    death S06 (pmmom, IS Sharpe -0.33): Sharpe<0
+    death S05 (gapfill, IS Sharpe -0.52): Sharpe<0
+    death S02 (dip, IS Sharpe -0.81): Sharpe<0
+    death S07 (squeeze, IS Sharpe -0.83): bottom 2, Sharpe<0
+    death S04 (rsi, IS Sharpe -1.29): bottom 2, Sharpe<0
+    birth S09 (dailydip) from S08+S01: IS Sharpe +0.69
+    birth S10 (dailydip) from S09: IS Sharpe +0.75
+    birth S11 (dailydip) from S10+S01: IS Sharpe +0.85
+    birth S12 (dailydip) from S11: IS Sharpe +0.82
+    birth S13 (dailydip) from S10: IS Sharpe +0.68
+    birth S14 (dailydip) from S10+S12: IS Sharpe +0.77
+  S11 dailydip IS Sharpe +0.85 tot  +58.7% dd  -7.3% n= 278 | OOS Sharpe -0.41 tot  -1.7%
+  S12 dailydip IS Sharpe +0.82 tot  +53.0% dd  -8.5% n= 236 | OOS Sharpe -0.45 tot  -2.3%
+  S14 dailydip IS Sharpe +0.77 tot  +48.2% dd  -8.6% n= 181 | OOS Sharpe -0.22 tot  +2.4%
+  S10 dailydip IS Sharpe +0.75 tot  +49.3% dd  -8.0% n= 204 | OOS Sharpe -0.05 tot  +5.4%
+  S09 dailydip IS Sharpe +0.69 tot  +41.6% dd  -8.0% n= 125 | OOS Sharpe +0.12 tot  +9.2%
+  S13 dailydip IS Sharpe +0.68 tot  +44.4% dd  -8.0% n= 204 | OOS Sharpe +0.17 tot +10.1%
+  S01 orb      IS Sharpe +0.12 tot  +16.4% dd  -5.0% n= 429 | OOS Sharpe -1.41 tot  -4.3%
+  S08 dailydip IS Sharpe +0.02 tot  +13.9% dd  -4.1% n= 107 | OOS Sharpe -0.26 tot  +4.7%
+
+=== generation 2  (variants evaluated so far: 397)
+    refactor S11 (dailydip): IS Sharpe +0.85 -> +0.90 by changing win_len=120
+    refactor S12 (dailydip): IS Sharpe +0.82 -> +0.86 by changing trend_dir=-1, win_len=60
+    refactor S10 (dailydip): IS Sharpe +0.75 -> +0.78 by changing th=35
+    refactor S09 (dailydip): IS Sharpe +0.69 -> +0.73 by changing win_len=120, gap_hi=0.02
+    refactor S13 (dailydip): IS Sharpe +0.68 -> +0.75 by changing trend=100, vmin=0.008
+    refactor S01 (orb): IS Sharpe +0.12 -> +0.24 by changing or_bars=2
+    refactor S08 (dailydip): IS Sharpe +0.02 -> +0.74 by changing trend=0, win_len=240
+    death S09 (dailydip, IS Sharpe +0.73): bottom 2
+    death S01 (orb, IS Sharpe +0.24): bottom 2
+    birth S15 (dailydip) from S11+S10: IS Sharpe +0.90
+    birth S16 (dailydip) from S11+S15: IS Sharpe +0.76
+  S11 dailydip IS Sharpe +0.90 tot  +62.0% dd  -7.3% n= 273 | OOS Sharpe -0.37 tot  -1.0%
+  S15 dailydip IS Sharpe +0.90 tot  +66.2% dd  -7.3% n= 355 | OOS Sharpe -0.33 tot  -1.7%
+  S12 dailydip IS Sharpe +0.86 tot  +54.9% dd  -8.5% n= 226 | OOS Sharpe -0.42 tot  -1.8%
+  S10 dailydip IS Sharpe +0.78 tot  +54.3% dd  -7.3% n= 261 | OOS Sharpe -0.04 tot  +5.3%
+  S14 dailydip IS Sharpe +0.77 tot  +48.2% dd  -8.6% n= 181 | OOS Sharpe -0.22 tot  +2.4%
+  S16 dailydip IS Sharpe +0.76 tot  +50.5% dd  -7.5% n= 355 | OOS Sharpe -0.88 tot -10.6%
+  S13 dailydip IS Sharpe +0.75 tot  +34.3% dd  -3.5% n= 131 | OOS Sharpe -1.40 tot  -7.7%
+  S08 dailydip IS Sharpe +0.74 tot  +46.3% dd  -8.0% n= 171 | OOS Sharpe +0.21 tot +11.4%
+
+=== generation 3  (variants evaluated so far: 545)
+    refactor S11 (dailydip): IS Sharpe +0.90 -> +0.95 by changing vmin=0.008, rsi2_max=90
+    refactor S10 (dailydip): IS Sharpe +0.78 -> +0.87 by changing target_atr=6.0, max_trades=2
+    refactor S14 (dailydip): IS Sharpe +0.77 -> +0.80 by changing max_trades=1
+    refactor S16 (dailydip): IS Sharpe +0.76 -> +0.92 by changing vmin=0.008
+    refactor S13 (dailydip): IS Sharpe +0.75 -> +0.95 by changing th=35
+    death S14 (dailydip, IS Sharpe +0.80): bottom 2
+    death S08 (dailydip, IS Sharpe +0.74): bottom 2
+    birth S17 (dailydip) from S11+S13: IS Sharpe +1.02
+    birth S18 (dailydip) from S13: IS Sharpe +1.02
+  S17 dailydip IS Sharpe +1.02 tot  +73.6% dd  -7.3% n= 351 | OOS Sharpe -0.44 tot  -2.5%
+  S18 dailydip IS Sharpe +1.02 tot  +43.7% dd  -5.0% n= 167 | OOS Sharpe -2.04 tot -13.5%
+  S11 dailydip IS Sharpe +0.95 tot  +64.8% dd  -7.3% n= 254 | OOS Sharpe -0.47 tot  -2.9%
+  S13 dailydip IS Sharpe +0.95 tot  +43.2% dd  -5.0% n= 182 | OOS Sharpe -1.48 tot  -9.8%
+  S16 dailydip IS Sharpe +0.92 tot  +58.6% dd  -7.3% n= 323 | OOS Sharpe -0.97 tot -12.1%
+  S15 dailydip IS Sharpe +0.90 tot  +66.2% dd  -7.3% n= 355 | OOS Sharpe -0.33 tot  -1.7%
+  S10 dailydip IS Sharpe +0.87 tot  +59.8% dd  -7.4% n= 294 | OOS Sharpe -0.56 tot  -4.2%
+  S12 dailydip IS Sharpe +0.86 tot  +54.9% dd  -8.5% n= 226 | OOS Sharpe -0.42 tot  -1.8%
+
+=== generation 4  (variants evaluated so far: 695)
+    refactor S12 (dailydip): IS Sharpe +0.86 -> +0.91 by changing vmin=0.008, win_len=300
+    death S15 (dailydip, IS Sharpe +0.90): bottom 2
+    death S10 (dailydip, IS Sharpe +0.87): bottom 2
+    birth S19 (dailydip) from S17+S18: IS Sharpe +0.90
+    birth S20 (dailydip) from S11+S18: IS Sharpe +0.88
+  S17 dailydip IS Sharpe +1.02 tot  +73.6% dd  -7.3% n= 351 | OOS Sharpe -0.44 tot  -2.5%
+  S18 dailydip IS Sharpe +1.02 tot  +43.7% dd  -5.0% n= 167 | OOS Sharpe -2.04 tot -13.5%
+  S11 dailydip IS Sharpe +0.95 tot  +64.8% dd  -7.3% n= 254 | OOS Sharpe -0.47 tot  -2.9%
+  S13 dailydip IS Sharpe +0.95 tot  +43.2% dd  -5.0% n= 182 | OOS Sharpe -1.48 tot  -9.8%
+  S16 dailydip IS Sharpe +0.92 tot  +58.6% dd  -7.3% n= 323 | OOS Sharpe -0.97 tot -12.1%
+  S12 dailydip IS Sharpe +0.91 tot  +58.4% dd  -8.5% n= 227 | OOS Sharpe -0.25 tot  +0.3%
+  S19 dailydip IS Sharpe +0.90 tot  +59.0% dd  -9.0% n= 315 | OOS Sharpe -0.74 tot  -6.6%
+  S20 dailydip IS Sharpe +0.88 tot  +57.5% dd  -7.6% n= 247 | OOS Sharpe -0.11 tot  +4.4%
+
+=== generation 5  (variants evaluated so far: 833)
+    refactor S17 (dailydip): IS Sharpe +1.02 -> +1.06 by changing win_start=10, stop_atr=3.0
+    refactor S19 (dailydip): IS Sharpe +0.90 -> +1.02 by changing gap_lo=None
+    death S12 (dailydip, IS Sharpe +0.91): bottom 2
+    death S20 (dailydip, IS Sharpe +0.88): bottom 2
+    birth S21 (dailydip) from S18: IS Sharpe +0.84
+    birth S22 (dailydip) from S19: IS Sharpe +0.57
+  S17 dailydip IS Sharpe +1.06 tot  +74.7% dd  -8.8% n= 446 | OOS Sharpe -0.53 tot  -3.7%
+  S19 dailydip IS Sharpe +1.02 tot  +73.6% dd  -7.3% n= 351 | OOS Sharpe -0.44 tot  -2.5%
+  S18 dailydip IS Sharpe +1.02 tot  +43.7% dd  -5.0% n= 167 | OOS Sharpe -2.04 tot -13.5%
+  S11 dailydip IS Sharpe +0.95 tot  +64.8% dd  -7.3% n= 254 | OOS Sharpe -0.47 tot  -2.9%
+  S13 dailydip IS Sharpe +0.95 tot  +43.2% dd  -5.0% n= 182 | OOS Sharpe -1.48 tot  -9.8%
+  S16 dailydip IS Sharpe +0.92 tot  +58.6% dd  -7.3% n= 323 | OOS Sharpe -0.97 tot -12.1%
+  S21 dailydip IS Sharpe +0.84 tot  +39.4% dd  -7.0% n= 209 | OOS Sharpe -1.73 tot -11.3%
+  S22 dailydip IS Sharpe +0.57 tot  +37.6% dd  -6.2% n= 244 | OOS Sharpe -0.31 tot  +1.4%
+
+=== generation 6  (variants evaluated so far: 971)
+    refactor S19 (dailydip): IS Sharpe +1.02 -> +1.07 by changing down_min=-0.005, target_atr=4.0
+    refactor S11 (dailydip): IS Sharpe +0.95 -> +1.02 by changing th=35, target_atr=None
+    refactor S21 (dailydip): IS Sharpe +0.84 -> +0.86 by changing win_start=10
+    death S21 (dailydip, IS Sharpe +0.86): bottom 2
+    death S22 (dailydip, IS Sharpe +0.57): bottom 2
+    birth S23 (dailydip) from S11+S17: IS Sharpe +0.89
+    birth S24 (dailydip) from S17: IS Sharpe +1.01
+  S19 dailydip IS Sharpe +1.07 tot  +76.0% dd  -6.1% n= 435 | OOS Sharpe -0.56 tot  -3.3%
+  S17 dailydip IS Sharpe +1.06 tot  +74.7% dd  -8.8% n= 446 | OOS Sharpe -0.53 tot  -3.7%
+  S11 dailydip IS Sharpe +1.02 tot  +77.1% dd  -7.3% n= 323 | OOS Sharpe -0.30 tot  -2.1%
+  S18 dailydip IS Sharpe +1.02 tot  +43.7% dd  -5.0% n= 167 | OOS Sharpe -2.04 tot -13.5%
+  S24 dailydip IS Sharpe +1.01 tot  +70.8% dd  -6.9% n= 368 | OOS Sharpe -0.88 tot  -9.1%
+  S13 dailydip IS Sharpe +0.95 tot  +43.2% dd  -5.0% n= 182 | OOS Sharpe -1.48 tot  -9.8%
+  S16 dailydip IS Sharpe +0.92 tot  +58.6% dd  -7.3% n= 323 | OOS Sharpe -0.97 tot -12.1%
+  S23 dailydip IS Sharpe +0.89 tot  +62.3% dd -10.4% n= 465 | OOS Sharpe -0.51 tot  -2.7%
+
+=== generation 7  (variants evaluated so far: 1108)
+    refactor S17 (dailydip): IS Sharpe +1.06 -> +1.12 by changing win_len=300
+    death S16 (dailydip, IS Sharpe +0.92): bottom 2
+    death S23 (dailydip, IS Sharpe +0.89): bottom 2
+    birth S25 (dailydip) from S19+S17: IS Sharpe +1.18
+    birth S26 (dailydip) from S17+S19: IS Sharpe +0.95
+  S25 dailydip IS Sharpe +1.18 tot  +80.4% dd  -8.8% n= 566 | OOS Sharpe -0.81 tot  -7.2%
+  S17 dailydip IS Sharpe +1.12 tot  +81.3% dd  -9.8% n= 477 | OOS Sharpe -0.24 tot  +0.5%
+  S19 dailydip IS Sharpe +1.07 tot  +76.0% dd  -6.1% n= 435 | OOS Sharpe -0.56 tot  -3.3%
+  S11 dailydip IS Sharpe +1.02 tot  +77.1% dd  -7.3% n= 323 | OOS Sharpe -0.30 tot  -2.1%
+  S18 dailydip IS Sharpe +1.02 tot  +43.7% dd  -5.0% n= 167 | OOS Sharpe -2.04 tot -13.5%
+  S24 dailydip IS Sharpe +1.01 tot  +70.8% dd  -6.9% n= 368 | OOS Sharpe -0.88 tot  -9.1%
+  S26 dailydip IS Sharpe +0.95 tot  +62.1% dd  -8.8% n= 524 | OOS Sharpe -1.25 tot -12.1%
+  S13 dailydip IS Sharpe +0.95 tot  +43.2% dd  -5.0% n= 182 | OOS Sharpe -1.48 tot  -9.8%
+
+=== generation 8  (variants evaluated so far: 1238)
+    refactor S26 (dailydip): IS Sharpe +0.95 -> +1.00 by changing win_len=300
+    death S26 (dailydip, IS Sharpe +1.00): bottom 2
+    death S13 (dailydip, IS Sharpe +0.95): bottom 2
+    birth S27 (dailydip) from S17+S25: IS Sharpe +1.00
+    birth S28 (dailydip) from S25: IS Sharpe +0.94
+  S25 dailydip IS Sharpe +1.18 tot  +80.4% dd  -8.8% n= 566 | OOS Sharpe -0.81 tot  -7.2%
+  S17 dailydip IS Sharpe +1.12 tot  +81.3% dd  -9.8% n= 477 | OOS Sharpe -0.24 tot  +0.5%
+  S19 dailydip IS Sharpe +1.07 tot  +76.0% dd  -6.1% n= 435 | OOS Sharpe -0.56 tot  -3.3%
+  S11 dailydip IS Sharpe +1.02 tot  +77.1% dd  -7.3% n= 323 | OOS Sharpe -0.30 tot  -2.1%
+  S18 dailydip IS Sharpe +1.02 tot  +43.7% dd  -5.0% n= 167 | OOS Sharpe -2.04 tot -13.5%
+  S24 dailydip IS Sharpe +1.01 tot  +70.8% dd  -6.9% n= 368 | OOS Sharpe -0.88 tot  -9.1%
+  S27 dailydip IS Sharpe +1.00 tot  +67.0% dd -10.2% n= 556 | OOS Sharpe -0.92 tot  -9.3%
+  S28 dailydip IS Sharpe +0.94 tot  +58.0% dd  -5.4% n= 593 | OOS Sharpe -1.35 tot -12.4%
+
+variants evaluated: 1238

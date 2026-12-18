@@ -8,11 +8,11 @@ Do these steps in order at the start of every scheduled session. Do not skip one
 
 1. **Confirm the dependencies** (section 3)
 2. **Start the keep-alive** (section 7).
-3. **Start the metronome** (section 5, startup procedure).
+3. **Start the metronome** (section 5, metronome start procedure).
 4. **Confirm the metronome is running.** Expect exactly one ongoing metronome script process.
    - If there is none, start the metronome once more and confirm again.
    - If there is still none, post an error line that says the loop could not be started, and end the run.
-   - If there is more than one, delete the newer duplicates and keep the oldest.
+   - If there is more than one, stop the newer duplicates and keep the oldest.
 5. **For each metronome tick, trigger one loop iteration.** Never run one without a tick line.
 
 ## 2. Inputs
@@ -87,7 +87,7 @@ The run ends in the first loop at or after 1:00pm, after the end-of-day step, on
 ## 9. Minimal output
 
 The main thread observes strict silence, with the following exceptions:
-- **once at setup,** the metronome status line (section 5, startup procedure step 4).
+- **once at setup,** the metronome status line (section 5, metronome start procedure step 4).
 - **to report an error:** a metronome that could not be started or that failed, a missing dashboard URL or dependency (and why), a sub-agent that fails, or a sub-agent line that reports an error or END RUN (post the reason).
 - **in the final message,** which names any missing dependency, including any a check reported.
 

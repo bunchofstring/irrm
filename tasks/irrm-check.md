@@ -52,7 +52,7 @@ While it runs:
 - **Re-arm it:** whenever the metronome's watch times out before the run ends (its command is killed and a notice says it expired, just after its last tick), start it again at once with the same command and a newly set timeout, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. A tick time that passes while no metronome is running gets no tick. Keep exactly one metronome running: if more than one is running, stop the newer ones (in Claude Code, TaskStop).
 - **A metronome error:** if the script ends with an error rather than a timeout, do not try to fix or restart it. Post one message with the error, saying the metronome has stopped and corrective action is needed. Do not end the run or stop the keep-alive; wait for the user.
 
-## 6. One loop
+## 6. One loop iteration
 
 Each loop has these steps, in order. Each starts only after the one before it finishes.
 1. The main thread (the scheduled session) gets the current Pacific time.

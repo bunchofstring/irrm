@@ -8,7 +8,11 @@ Do these steps in order at the start of every scheduled session. Do not skip one
 
 1. **Start the keep-alive** (section 7).
 2. **Start the metronome** (section 5, startup procedure).
-3. **For each metronome tick trigger an iteration of the loop.** Never run one without a tick line.
+3. **Confirm the metronome is running.** Expect exactly one ongoing metronome script process.
+   - If there is none, start the metronome once more and confirm again.
+   - If there is still none, post an error line that says the loop could not be started, and end the run.
+   - If there is more than one, delete the newer duplicates and keep the oldest.
+4. **For each metronome tick trigger an iteration of the loop.** Never run one without a tick line.
 
 ## 2. Inputs
 

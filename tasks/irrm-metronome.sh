@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# irrm-metronome.sh SECONDS ALIGN
-# Print "tick HH:MM ZONE" at ALIGN + k * SECONDS (k = 0, 1, 2, ...), with ALIGN
-# in epoch seconds. The first tick is the first upcoming time, so a restart
-# with the same arguments never repeats a tick. Needs bash 5.0 or later.
+# irrm-metronome.sh PERIOD ALIGN
+# Print "tick HH:MM ZONE" at ALIGN + k * PERIOD (k = 0, 1, 2, ...). Both are in
+# seconds: PERIOD is the time between ticks, ALIGN an epoch time on the grid.
+# The first tick is the first upcoming time, so a restart with the same
+# arguments never repeats a tick. Needs bash 5.0 or later.
 set -euo pipefail
 
-usage='usage: irrm-metronome.sh SECONDS ALIGN'
+usage='usage: irrm-metronome.sh PERIOD ALIGN'
 period=${1:?$usage}
 align=${2:?$usage}
 

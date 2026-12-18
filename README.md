@@ -12,6 +12,7 @@ IRRM is an AI-run paper-trading system for Donovan. On every trading day, a sche
 | `AGENTS.md` | Every AI agent in this repo | Persona, paper-only rules, denied actions, where skills live |
 | `strategy/` | Humans and agents | **`ACTIVE.md`**, the active strategies list: which strategies run, on which symbols |
 | `tasks/irrm-check.md` | The scheduled task | The loop: schedule, market hours, when a check is warranted, keep-alive |
+| `tasks/irrm-metronome.sh` | The scheduled task | The metronome: prints a line every N seconds from a given alignment time, so every loop starts on time |
 | `tasks/irrm-check-procedure.md` | The check's sub-agent | The check: guardrails, dependencies, steps and end of day. Opened only when a check is warranted |
 | `.agents/skills/` | Agents, as needed | Skills, one folder each. Each skill keeps its details in files that load only when needed |
 
@@ -31,7 +32,7 @@ Open an interactive session in this repository and ask: *"Set up the IRRM dashbo
 Create a scheduled task with:
 - **Repository:** this repo.
 - **Connectors:** the ones from step 1.
-- **Schedule:** weekdays, shortly before the 6:30am Pacific open. The task then runs a loop every 4 minutes until the 1:00pm close, performing a check in each loop during market hours, and then ends itself.
+- **Schedule:** weekdays, to begin within the 10 minutes before the 6:30am Pacific open (between 6:20 and 6:30am). The task then runs a loop every 4 minutes until the 1:00pm close, performing a check in each loop during market hours, and then ends itself.
 - **Model:** a smaller, cheaper model is enough. The task only runs the loops; every check runs in a sub-agent on Sonnet.
 - **Prompt:** this text, with `<TBD>` replaced by the dashboard URL from step 2:
 

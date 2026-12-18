@@ -49,7 +49,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 **Metronome start procedure:**
 1. **Fix ALIGN:** today's market open (section 4), in UTC, as epoch seconds. If the market hours are not given in UTC, convert the open to UTC first. Then, in Bash: `date -d <open in UTC> +%s`, for example `date -d 14:30 +%s` for a 6:30am Pacific open in winter. Use the same value for every start and re-arm.
-2. **Arm the metronome** (see below)
+2. **Arm the metronome** as described below.
 
 **Arm or Re-arm the metronome:**
 1. **Calculate the optimal timeout** each time you start the metronome. The goal is to maximize the period between re-arms while leaving nearly a whole period to re-arm before the next tick is due. Take the latest tick time `t` that fits within the watch's maximum length, and set the timeout to `t + 10 − now`. For example, in Claude Code, where a watch lasts at most 30 minutes, the timeout in milliseconds is `now=$(date +%s); t=$(( ALIGN + (now + 1790 - ALIGN) / 240 * 240 )); echo $(( (t + 10 - now) * 1000 ))` in Bash, with ALIGN filled in.

@@ -83,7 +83,7 @@ The run ends in the first loop at or after 1:00pm, after the end-of-day step, on
 
 ## 9. Minimal output
 
-Every line the main thread writes is re-read at each later loop, so it displays text only:
+The main thread observes strict silence, with the following exceptions:
 - **once at setup,** the metronome status line (section 5, startup procedure step 4).
 - **to report an error:** a metronome that could not be started or that failed, a missing dashboard URL or dependency (and why), a sub-agent that fails, or a sub-agent line that reports an error or END RUN (post the reason).
 - **in the final message,** which names any missing dependency, including any a check reported.

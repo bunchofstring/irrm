@@ -9,10 +9,9 @@ This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop iteration skips this section.
 
 1. **Start the keep-alive** (section 7).
-2. **Fix ALIGN** (section 5): today's market open, in UTC, as epoch seconds.
-3. **Start the metronome** (section 5). Do not run a loop yourself: the first tick arrives at the market open, or at the next upcoming tick time if setup starts after the open.
-4. **Print the metronome status** once: `Metronome started — task <id>, every 4 min, first tick <HH:MM> PT`. Write no state for it.
-5. **For each metronome tick trigger an iteration of the loop.** Never run one without a tick line.
+2. **Start the metronome** (section 5, startup procedure). Do not run a loop yourself: the first tick arrives at the market open, or at the next upcoming tick time if setup starts after the open.
+3. **Print the metronome status** once: `Metronome started — task <id>, every 4 min, first tick <HH:MM> PT`. Write no state for it.
+4. **For each metronome tick trigger an iteration of the loop.** Never run one without a tick line.
 
 ## 2. Inputs
 
@@ -46,9 +45,12 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 **Metronome:** `tasks/irrm-metronome.sh 240 <ALIGN>` prints `tick HH:MM ZONE` in the machine's default time zone (for example `tick 14:30 UTC`) at ALIGN plus each whole multiple of 240 seconds (4 minutes). With ALIGN at today's market open, the ticks fall at the open and every 4 minutes after it: 6:30, 6:34, … 12:58, 1:02pm Pacific. The script computes the times itself and knows nothing else: not the market, and no state. The first tick is the first upcoming time, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 7), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 
-- **Fix ALIGN** once, in setup: today's market open (section 4), in UTC. If the market hours are not given in UTC, convert the open to UTC first. Then, in Bash: `date -d <open in UTC> +%s`, for example `date -d 14:30 +%s` for a 6:30am Pacific open in winter. Use the same value for every start and re-arm.
-- **Start the metronome in the background:** run `tasks/irrm-metronome.sh 240 <ALIGN>` as a long-running command whose output lines each reach the main thread as an event, set to stop 10 seconds after its last tick, and keep its task id so it can be stopped later. In Claude Code: the Monitor tool with `command: "/home/user/irrm/tasks/irrm-metronome.sh 240 <ALIGN>"`, `description: "IRRM metronome"` and `timeout_ms` set so the watch expires 10 seconds after its last tick.
-- **Set the watch's timeout** each time you start the metronome, so the watch ends 10 seconds after a tick and leaves almost a whole period to re-arm before the next one. Take the latest tick time `t` that fits within the watch's maximum length, and set the timeout to `t + 10 − now`. For example, in Claude Code, where a watch lasts at most 30 minutes, `timeout_ms` is `now=$(date +%s); t=$(( ALIGN + (now + 1790 - ALIGN) / 240 * 240 )); echo $(( (t + 10 - now) * 1000 ))` in Bash, with ALIGN filled in.
+**Startup procedure** (once, in setup):
+1. **Fix ALIGN:** today's market open (section 4), in UTC, as epoch seconds. If the market hours are not given in UTC, convert the open to UTC first. Then, in Bash: `date -d <open in UTC> +%s`, for example `date -d 14:30 +%s` for a 6:30am Pacific open in winter. Use the same value for every start and re-arm.
+2. **Start the metronome in the background:** run `tasks/irrm-metronome.sh 240 <ALIGN>` as a long-running command whose output lines each reach the main thread as an event, set to stop 10 seconds after its last tick, and keep its task id so it can be stopped later. In Claude Code: the Monitor tool with `command: "/home/user/irrm/tasks/irrm-metronome.sh 240 <ALIGN>"`, `description: "IRRM metronome"` and `timeout_ms` set so the watch expires 10 seconds after its last tick.
+3. **Set the watch's timeout** each time you start the metronome, so the watch ends 10 seconds after a tick and leaves almost a whole period to re-arm before the next one. Take the latest tick time `t` that fits within the watch's maximum length, and set the timeout to `t + 10 − now`. For example, in Claude Code, where a watch lasts at most 30 minutes, `timeout_ms` is `now=$(date +%s); t=$(( ALIGN + (now + 1790 - ALIGN) / 240 * 240 )); echo $(( (t + 10 - now) * 1000 ))` in Bash, with ALIGN filled in.
+
+While it runs:
 - **Re-arm it:** whenever the metronome's watch times out before the run ends (its command is killed and a notice says it expired, just after its last tick), start it again at once with the same command and a newly set timeout, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. A tick time that passes while no metronome is running gets no tick. Keep exactly one metronome running: if more than one is running, stop the newer ones (in Claude Code, TaskStop).
 - **A metronome error:** if the metronome ends with an error rather than a timeout, do not try to fix or restart it. Post one message with the error, saying the metronome has stopped and corrective action is needed. Do not end the run or stop the keep-alive; wait for the user.
 
@@ -79,7 +81,7 @@ Fill in template values:
 ## 8. Silence
 
 Every line the main thread writes is re-read at each later loop, so it displays text only:
-- **once at setup,** the metronome status line (section 1, step 4).
+- **once at setup,** the metronome status line (section 1, step 3).
 - **to report an error:** a metronome that could not be started or that failed, a missing dashboard URL or dependency (and why), a sub-agent that fails, or a sub-agent line that reports an error or END RUN (post the reason).
 - **in the final message,** which names any missing dependency, including any a check reported.
 

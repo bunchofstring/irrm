@@ -2,8 +2,6 @@
 
 This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm Pacific close. Its only responsibilities are repetition, determining when a check is warranted, and triggering that check. It is intentionally ignorant of analysis, dashboards and trading. Work unattended.
 
-**Do not read or inspect `tasks/irrm-check-procedure.md` in any way.** That file is only needed within the check operation that typically occurs in a sub-agent.
-
 ## 1. Setup (main thread, once per session)
 
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop iteration skips this section.
@@ -42,7 +40,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 ## 5. Metronome
 
-**The script:** `tasks/irrm-metronome.sh 240 <ALIGN>` prints `tick HH:MM ZONE` in the machine's default time zone (for example `tick 14:30 UTC`) at ALIGN plus each whole multiple of 240 seconds (4 minutes). With ALIGN at today's market open, the ticks fall at the open and every 4 minutes after it: 6:30, 6:34, … 12:58, 1:02pm Pacific. The script computes the times itself and knows nothing else: not the market, and no state. The first tick is the first upcoming time, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 8), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
+**The script:** `tasks/irrm-metronome.sh 240 <ALIGN>` prints `tick HH:MM ZONE` in the machine's default time zone (for example `tick 14:30 UTC`) at ALIGN plus each whole multiple of 240 seconds (4 minutes). With ALIGN at today's market open, the ticks fall at the open and every 4 minutes after it: 6:30, 6:34, … 12:58, 1:02pm Pacific. The script computes the times itself and knows nothing else: not the market, and no state. The first tick is the first upcoming time, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 8), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job.
 
 **Startup procedure** (once, in setup):
 1. **Fix ALIGN:** today's market open (section 4), in UTC, as epoch seconds. If the market hours are not given in UTC, convert the open to UTC first. Then, in Bash: `date -d <open in UTC> +%s`, for example `date -d 14:30 +%s` for a 6:30am Pacific open in winter. Use the same value for every start and re-arm.
@@ -91,3 +89,8 @@ The main thread observes strict silence, with the following exceptions:
 A loop that goes as planned ends its turn with no text at all: no status line, no summary of the check, no note about the metronome or the keep-alive.
 
 Show every time in Pacific time (PT), including tick times: the metronome prints UTC only because it is internal machinery.
+
+## 10. Tool policy
+
+- **Do not read or inspect `tasks/irrm-check-procedure.md` in any way.** That file is only needed within the check operation that typically occurs in a sub-agent.
+- **Do not use the `loop` skill or `CronCreate` for this task.** The metronome (section 5) replaces the scheduler's recurring job.

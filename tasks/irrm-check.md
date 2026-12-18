@@ -6,7 +6,7 @@ This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm
 
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop iteration skips this section.
 
-1. **Confirm the dependencies** (section 3)
+1. **Confirm the dependencies** (section 3).
 2. **Start the keep-alive** (section 7).
 3. **Start the metronome** (section 5, metronome start procedure).
 4. **Confirm the metronome is running.** Expect exactly one ongoing metronome script process.

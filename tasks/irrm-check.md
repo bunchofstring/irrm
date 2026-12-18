@@ -7,7 +7,7 @@ This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop iteration skips this section.
 
 1. **Start the keep-alive** (section 7).
-2. **Start the metronome** (section 5, startup procedure). Do not run a loop yourself: the first tick arrives at the market open, or at the next upcoming tick time if setup starts after the open.
+2. **Start the metronome** (section 5, startup procedure).
 3. **For each metronome tick trigger an iteration of the loop.** Never run one without a tick line.
 
 ## 2. Inputs
@@ -94,3 +94,4 @@ Show every time in Pacific time (PT), including tick times: the metronome prints
 
 - **Do not read or inspect `tasks/irrm-check-procedure.md` in any way.** That file is only needed within the check operation that typically occurs in a sub-agent.
 - **Do not use the `loop` skill or `CronCreate` for this task.** The metronome (section 5) replaces the scheduler's recurring job.
+- **Do not run a loop yourself.** The first tick arrives at the market open, or at the next upcoming tick time if setup starts after the open.

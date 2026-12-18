@@ -8,7 +8,7 @@ This is the scheduled task: a loop that repeats every 4 minutes until the 1:00pm
 
 Do these steps in order at the start of every scheduled session. Do not skip one. Setup runs once per session: a loop iteration skips this section.
 
-1. **Start the keep-alive** (section 6).
+1. **Start the keep-alive** (section 7).
 2. **Fix ALIGN** (section 5): today's market open, in UTC, as epoch seconds.
 3. **Start the metronome** (section 5). Do not run a loop yourself: the first tick arrives at the market open, or at the next upcoming tick time if setup starts after the open.
 4. **Print the metronome status** once: `Metronome started — task <id>, every 4 min, first tick <HH:MM> PT`. Write no state for it.
@@ -31,7 +31,7 @@ Before the first loop, confirm that each dependency below is available. The chec
 |---|---|---|
 | Clock in Pacific time | yes | Bash: `TZ=America/Los_Angeles date` |
 | Bash execution that can be monitored and stopped: a long-running command whose each stdout line reaches the main thread as an event, and that the main thread can stop. The metronome needs it (section 5) | yes | In Claude Code, the Monitor tool runs `tasks/irrm-metronome.sh` and delivers its lines; TaskStop stops it |
-| Keep-alive between loops | yes | A background command (section 6) |
+| Keep-alive between loops | yes | A background command (section 7) |
 | Sub-agents | no | In Claude Code, the Agent tool. Without it, the session opens `tasks/irrm-check-procedure.md` and performs each warranted check itself. |
 
 Load a tool's schema before calling it (in Claude Code, with ToolSearch).
@@ -42,9 +42,9 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 - **A check is warranted** in a loop within regular hours, if the prompt gives a dashboard URL and every required dependency in section 3 is available.
 - **The end-of-day step is warranted** in the first loop at or after the 1:00pm close, if today had regular hours and the prompt gives a dashboard URL.
 
-## 5. One loop
+## 5. Metronome
 
-**Metronome:** `tasks/irrm-metronome.sh 240 <ALIGN>` prints `tick HH:MM ZONE` in the machine's default time zone (for example `tick 14:30 UTC`) at ALIGN plus each whole multiple of 240 seconds (4 minutes). With ALIGN at today's market open, the ticks fall at the open and every 4 minutes after it: 6:30, 6:34, … 12:58, 1:02pm Pacific. The script computes the times itself and knows nothing else: not the market, and no state. The first tick is the first upcoming time, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 6), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
+**Metronome:** `tasks/irrm-metronome.sh 240 <ALIGN>` prints `tick HH:MM ZONE` in the machine's default time zone (for example `tick 14:30 UTC`) at ALIGN plus each whole multiple of 240 seconds (4 minutes). With ALIGN at today's market open, the ticks fall at the open and every 4 minutes after it: 6:30, 6:34, … 12:58, 1:02pm Pacific. The script computes the times itself and knows nothing else: not the market, and no state. The first tick is the first upcoming time, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 7), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 
 - **Fix ALIGN** once, in setup: today's market open (section 4), in UTC. If the market hours are not given in UTC, convert the open to UTC first. Then, in Bash: `date -d <open in UTC> +%s`, for example `date -d 14:30 +%s` for a 6:30am Pacific open in winter. Use the same value for every start and re-arm.
 - **Start the metronome in the background:** run `tasks/irrm-metronome.sh 240 <ALIGN>` as a long-running command whose output lines each reach the main thread as an event, set to stop 10 seconds after its last tick, and keep its task id so it can be stopped later. In Claude Code: the Monitor tool with `command: "/home/user/irrm/tasks/irrm-metronome.sh 240 <ALIGN>"`, `description: "IRRM metronome"` and `timeout_ms` set so the watch expires 10 seconds after its last tick.
@@ -52,10 +52,12 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 - **Re-arm it:** whenever the metronome's watch times out before the run ends (its command is killed and a notice says it expired, just after its last tick), start it again at once with the same command and a newly set timeout, **before** anything else in that turn, including the loop for a tick that arrived in the same turn. A tick time that passes while no metronome is running gets no tick. Keep exactly one metronome running: if more than one is running, stop the newer ones (in Claude Code, TaskStop).
 - **A metronome error:** if the metronome ends with an error rather than a timeout, do not try to fix or restart it. Post one message with the error, saying the metronome has stopped and corrective action is needed. Do not end the run or stop the keep-alive; wait for the user.
 
+## 6. One loop
+
 Each loop has these steps, in order. Each starts only after the one before it finishes.
 1. The main thread (the scheduled session) gets the current Pacific time.
 2. **Skip a stale tick.** A tick can be handled late, because it waited while a check was still running. If the current time in the tick's time zone (Bash: `date +%H:%M`) is already at least 4 minutes after the tick's time, the tick is stale: a newer tick is already due and waiting. Do nothing more for a stale tick. It is not a loop, and it writes no text.
-3. If a check or the end-of-day step is warranted, it delegates that to a sub-agent. Then, if section 6 says the run ends, it ends the run.
+3. If a check or the end-of-day step is warranted, it delegates that to a sub-agent. Then, if section 7 says the run ends, it ends the run.
 
 **Starting a sub-agent:** start a fresh general-purpose sub-agent on the Sonnet model, whatever model the session runs, naming both explicitly instead of relying on defaults. Start it in blocking mode, never in the background, so the main thread does nothing else until it finishes and gets its report within the loop's own turn. In Claude Code: the Agent tool with `subagent_type: "general-purpose"`, `model: "sonnet"` and `run_in_background: false`. Give it a complete prompt that strictly follows this template:
 
@@ -69,12 +71,12 @@ Fill in template values:
 
 **What comes back:** a check returns ONE line that ends in CONTINUE or END RUN, for example `08:37 PT — no trades, no errors — CONTINUE`. The end-of-day step returns the day's summary, which becomes the final message.
 
-## 6. Keep-alive and ending the run
+## 7. Keep-alive and ending the run
 
 - **Keep-alive:** if no turn and no background command is running, the cloud container can be shut down, and the metronome dies with it. So keep exactly one long background command running between loops, instead of a sleep in every loop. Start it in setup (section 1, step 1), and start a new one only when the previous one ends (about 3 times a day): a background command labeled "Keep-alive" that sleeps for just under 2 hours. In Claude Code: Bash `sleep 7080` with `run_in_background: true` and `timeout: 7200000` (2 hours, the most a background command may run).
 - **The run ends** in the first loop at or after 1:00pm, after the end-of-day step, on a day with no regular hours, or when a check returns END RUN (a market holiday, or 3 consecutive data errors). End it gracefully: stop the metronome and the keep-alive (in Claude Code, TaskStop for each), and post the final message.
 
-## 7. Silence
+## 8. Silence
 
 Every line the main thread writes is re-read at each later loop, so it displays text only:
 - **once at setup,** the metronome status line (section 1, step 4).

@@ -12,7 +12,7 @@ Do these steps in order at the start of every scheduled session. Do not skip one
 2. **Fix ALIGN** (section 5): today's market open, in UTC, as epoch seconds.
 3. **Start the metronome** (section 5). Do not run a loop yourself: the first tick arrives at the market open, or at the next upcoming tick time if setup starts after the open.
 4. **Print the metronome status** once: `Metronome started — task <id>, every 4 min, first tick <HH:MM> PT`. Write no state for it.
-5. **Let the metronome drive every loop.** Never run one without a tick line.
+5. **For each metronome tick trigger an iteration of the loop.** Never run one without a tick line.
 
 ## 2. Inputs
 

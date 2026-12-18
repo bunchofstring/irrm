@@ -94,7 +94,7 @@ Every line the main thread writes is re-read at each later loop, so it observes 
 - **to report an error:** a metronome that could not be started or that failed, a missing dashboard URL or dependency (and why), a sub-agent that fails, or a sub-agent line that reports an error or END RUN (post the reason). Outside of an error, never mention implementation details like variable names, parameter names, or scripts in main thread.
 - **in the final message,** which names any missing dependency, including any a check reported.
 
-A loop that goes as planned ends its turn with a terse one-line summary of the check (including a time stamp): no status, no note about the metronome or the keep-alive.
+A loop that goes as planned ends its turn with a terse one-line summary of the check (including a time stamp): no status, no mention of the metronome, ticks, or the keep-alive.
 
 Show every time in Pacific time (PT), including tick times: the metronome prints UTC only because it is internal machinery.
 

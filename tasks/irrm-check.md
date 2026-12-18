@@ -81,7 +81,7 @@ If no turn and no background command is running, the cloud container can be shut
 
 The run ends in the first loop at or after 1:00pm, after the end-of-day step, on a day with no regular hours, or when a check returns END RUN (a market holiday, or 3 consecutive data errors). End it gracefully: stop the metronome and the keep-alive (in Claude Code, TaskStop for each), and post the final message.
 
-## 9. Silence
+## 9. Minimal output
 
 Every line the main thread writes is re-read at each later loop, so it displays text only:
 - **once at setup,** the metronome status line (section 5, startup procedure step 4).

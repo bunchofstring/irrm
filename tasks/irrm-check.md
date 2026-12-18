@@ -42,7 +42,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 - **A check is warranted** in a loop within regular hours, if the prompt gives a dashboard URL and every required dependency in section 3 is available.
 - **The end-of-day step is warranted** in the first loop at or after the 1:00pm close, if today had regular hours and the prompt gives a dashboard URL.
 
-## 5. The metronome and one loop
+## 5. One loop
 
 **Metronome:** `tasks/irrm-metronome.sh 240 <ALIGN>` prints `tick HH:MM ZONE` in the machine's default time zone (for example `tick 14:30 UTC`) at ALIGN plus each whole multiple of 240 seconds (4 minutes). With ALIGN at today's market open, the ticks fall at the open and every 4 minutes after it: 6:30, 6:34, … 12:58, 1:02pm Pacific. The script computes the times itself and knows nothing else: not the market, and no state. The first tick is the first upcoming time, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 6), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job; do not use the `loop` skill or `CronCreate` for this task.
 

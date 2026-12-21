@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # irrm-metronome.sh PERIOD ALIGN
-# Print "tick HH:MM ZONE" at ALIGN + k * PERIOD for every whole k. Both are in
-# seconds: PERIOD is the time between ticks, ALIGN seconds since the epoch.
+# Print "tick HH:MM ZONE" at ALIGN + k * PERIOD for every whole k. PERIOD is the
+# seconds between ticks, and ALIGN is a time in seconds since the epoch.
 # ALIGN may be in the past or the future: it only fixes where the ticks fall.
 # The first tick is the first upcoming time, so a restart with the same
 # arguments never repeats a tick. Needs bash 5.0 or later.

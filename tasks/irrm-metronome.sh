@@ -30,7 +30,8 @@ next_grid_time() {
 # The grid may drift because the sleep is in whole seconds. Expect < 1s of total
 # drift in 24 h of continuous operation.
 wait_for_next_grid_time() {
-  sleep "$(( $(next_grid_time "$EPOCHSECONDS") - EPOCHSECONDS ))"
+  local target_time=$(next_grid_time "$EPOCHSECONDS")
+  sleep "$(( target_time - EPOCHSECONDS ))"
 }
 
 while :; do

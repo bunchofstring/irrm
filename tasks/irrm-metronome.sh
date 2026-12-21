@@ -11,22 +11,23 @@ usage='usage: irrm-metronome.sh PERIOD ALIGN'
 period=${1:?$usage}
 align_time=${2:?$usage}
 
-# Seconds from START_TIME until the next tick, from 1 to PERIOD.
-next_alignment() {
-  local start_time=${1:?usage: next_alignment START_TIME}
+# The next grid time strictly after START_TIME, in seconds since the epoch.
+next_grid_time() {
+  local start_time=${1:?usage: next_grid_time START_TIME}
 
   # How far start_time is from align_time (negative if align_time is in the future)
   local offset=$(( start_time - align_time ))
 
-  # Time since the last aligned tick, from 0 to period-1
+  # Time since the last grid time, from 0 to period-1
   # (the "+ period) % period" step keeps it positive)
   local elapsed=$(( (offset % period + period) % period ))
 
-  # Seconds until the next aligned tick, from 1 to period
-  echo $(( period - elapsed ))
+  # The next grid time, 1 to period seconds after start_time
+  echo $(( start_time + period - elapsed ))
 }
 
 while :; do
-  sleep "$(next_alignment "$EPOCHSECONDS")"
+  sleep_seconds=$(( $(next_grid_time "$EPOCHSECONDS") - EPOCHSECONDS ))
+  sleep "$sleep_seconds"
   printf 'tick %(%H:%M %Z)T\n' "$EPOCHSECONDS"
 done

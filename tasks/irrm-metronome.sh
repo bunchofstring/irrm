@@ -29,7 +29,6 @@ next_grid_time() {
 # The grid may drift because the sleep is in whole seconds. Expect < 1s of total
 # drift in 24 h of continuous operation.
 while :; do
-  sleep_seconds=$(( $(next_grid_time "$EPOCHSECONDS") - EPOCHSECONDS ))
-  sleep "$sleep_seconds"
+  sleep "$(( $(next_grid_time "$EPOCHSECONDS") - EPOCHSECONDS ))"
   printf 'tick %(%H:%M %Z)T\n' "$EPOCHSECONDS"
 done

@@ -11,10 +11,11 @@ usage='usage: irrm-metronome.sh PERIOD ALIGN'
 period=${1:?$usage}
 align_time=${2:?$usage}
 
-# Set REPLY to the next grid time strictly after START_TIME, in seconds since
-# the epoch. REPLY returns the value without a subshell.
+# Store the next grid time strictly after START_TIME, in seconds since the
+# epoch, in the caller's variable named VAR. This avoids a subshell.
 next_grid_time() {
-  local start_time=${1:?usage: next_grid_time START_TIME}
+  local start_time=${1:?usage: next_grid_time START_TIME VAR}
+  local var=${2:?usage: next_grid_time START_TIME VAR}
 
   # How far start_time is from align_time (negative if align_time is in the future)
   local offset=$(( start_time - align_time ))
@@ -24,15 +25,16 @@ next_grid_time() {
   local elapsed=$(( (offset % period + period) % period ))
 
   # The next grid time, 1 to period seconds after start_time
-  REPLY=$(( start_time + period - elapsed ))
+  printf -v "$var" '%d' "$(( start_time + period - elapsed ))"
 }
 
 # Sleep until the next grid time.
 # The grid may drift because the sleep is in whole seconds. Expect < 1s of total
 # drift in 24 h of continuous operation.
 wait_for_next_grid_time() {
-  next_grid_time "$EPOCHSECONDS"
-  sleep "$(( REPLY - EPOCHSECONDS ))"
+  local target_time
+  next_grid_time "$EPOCHSECONDS" target_time
+  sleep "$(( target_time - EPOCHSECONDS ))"
 }
 
 while :; do

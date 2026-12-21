@@ -26,6 +26,10 @@ next_grid_time() {
   echo $(( start_time + period - elapsed ))
 }
 
+# Drift: the sleep is in whole seconds, so each wake lands about 2 ms later
+# past its second than the last. When it slips into the next second, that tick
+# is 1 s late and the drift resets. Harmless at a 240 s period, but at a 1 s
+# period that tick is skipped. Sleeping by EPOCHREALTIME would remove it.
 while :; do
   sleep_seconds=$(( $(next_grid_time "$EPOCHSECONDS") - EPOCHSECONDS ))
   sleep "$sleep_seconds"

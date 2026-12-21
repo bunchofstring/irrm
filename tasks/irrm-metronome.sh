@@ -9,14 +9,14 @@ set -euo pipefail
 
 usage='usage: irrm-metronome.sh PERIOD ALIGN'
 period=${1:?$usage}
-align=${2:?$usage}
+align_time=${2:?$usage}
 
-# Seconds from NOW until the next tick, from 1 to PERIOD.
+# Seconds from START_TIME until the next tick, from 1 to PERIOD.
 next_aligned() {
-  local period=$1 align=$2 now=$3
+  local start_time=$1
 
-  # How far now is from align (negative if align is in the future)
-  local offset=$(( now - align ))
+  # How far start_time is from align_time (negative if align_time is in the future)
+  local offset=$(( start_time - align_time ))
 
   # Time since the last aligned tick, from 0 to period-1
   # (the "+ period) % period" step keeps it positive)
@@ -27,6 +27,6 @@ next_aligned() {
 }
 
 while :; do
-  sleep "$(next_aligned "$period" "$align" "$EPOCHSECONDS")"
+  sleep "$(next_aligned "$EPOCHSECONDS")"
   printf 'tick %(%H:%M %Z)T\n' "$EPOCHSECONDS"
 done

@@ -12,8 +12,8 @@ period=${1:?$usage}
 align_time=${2:?$usage}
 
 # Seconds from START_TIME until the next tick, from 1 to PERIOD.
-next_aligned() {
-  local start_time=${1:?usage: next_aligned START_TIME}
+next_alignment() {
+  local start_time=${1:?usage: next_alignment START_TIME}
 
   # How far start_time is from align_time (negative if align_time is in the future)
   local offset=$(( start_time - align_time ))
@@ -27,6 +27,6 @@ next_aligned() {
 }
 
 while :; do
-  sleep "$(next_aligned "$EPOCHSECONDS")"
+  sleep "$(next_alignment "$EPOCHSECONDS")"
   printf 'tick %(%H:%M %Z)T\n' "$EPOCHSECONDS"
 done

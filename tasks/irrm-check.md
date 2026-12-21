@@ -45,7 +45,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 
 ## 5. Metronome
 
-**The metronome script:** `tasks/irrm-metronome.sh 240 <ALIGN>` prints `tick HH:MM ZONE` in the machine's default time zone (for example `tick 14:30 UTC`) at ALIGN plus each whole multiple of 240 seconds (4 minutes). With ALIGN at today's market open, the ticks fall at the open and every 4 minutes after it: 6:30, 6:34, … 12:58, 1:02pm Pacific. The metronome script computes the times itself and knows nothing else: not the market, and no state. The first tick is the first upcoming time, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 8), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job.
+**The metronome script:** `tasks/irrm-metronome.sh 240 <ALIGN>` prints `tick HH:MM ZONE` in the machine's default time zone (for example `tick 14:30 UTC`) at every point on the aligned time grid: ALIGN plus or minus each whole multiple of 240 seconds (4 minutes). ALIGN may be in the past or the future. With ALIGN at today's market open, the ticks fall at the open and every 4 minutes before and after it: … 6:22, 6:26, 6:30, 6:34, … 12:58, 1:02pm Pacific. The metronome script computes the times itself and knows nothing else: not the market, and no state. The first tick arrives at the next point on the aligned time grid, so a restart with the same arguments never repeats a tick. It never ends on its own. Keeping it running until the run ends (section 8), and stopping it then, is the main thread's job. It replaces the scheduler's recurring job.
 
 **Metronome start procedure:**
 1. **Fix ALIGN:** today's market open (section 4), in UTC, as epoch seconds. If the market hours are not given in UTC, convert the open to UTC first. Then, in Bash: `date -d <open in UTC> +%s`, for example `date -d 14:30 +%s` for a 6:30am Pacific open in winter. Use the same value for every start and re-arm.
@@ -53,7 +53,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 3. **Confirm and print the metronome status once:** `Loop driver started — task <id>, every 4 min, first tick <HH:MM> PT`. Write no state for it.
 
 **Arm or Re-arm the metronome:**
-1. **Calculate the optimal timeout** each time you start the metronome. The goal is to maximize the period between re-arms while leaving nearly a whole period to re-arm before the next tick is due. Take the latest tick time `t` that fits within the watch's maximum length, and set the timeout to `t + 10 − now`. For example, in Claude Code, where a watch lasts at most 30 minutes, the timeout in milliseconds is `now=$(date +%s); t=$(( ALIGN + (now + 1790 - ALIGN) / 240 * 240 )); echo $(( (t + 10 - now) * 1000 ))` in Bash, with ALIGN filled in.
+1. **Calculate the optimal timeout** each time you start the metronome. The goal is to maximize the period between re-arms while leaving nearly a whole period to re-arm before the next tick is due. Take the latest tick time `t` that fits within the watch's maximum length, and set the timeout to `t + 10 − now`. For example, in Claude Code, where a watch lasts at most 30 minutes, the timeout in milliseconds is `now=$(date +%s); end=$(( now + 1790 )); t=$(( end - ((end - ALIGN) % 240 + 240) % 240 )); echo $(( (t + 10 - now) * 1000 ))` in Bash, with ALIGN filled in.
 2. **Start the metronome script and monitor it:** run `tasks/irrm-metronome.sh 240 <ALIGN>` as a long-running background command whose output lines each reach the main thread as an event, set it to stop at the optimal timeout, and keep its task id so it can be stopped later. For example, in Claude Code, use the Monitor tool with `command: "/home/user/irrm/tasks/irrm-metronome.sh 240 <ALIGN>"`, `description: "IRRM metronome"` and timeout (milliseconds) set so the watch expires 10 seconds after its last tick.
 
 **While the metronome runs:**
@@ -102,4 +102,4 @@ Show every time in Pacific time (PT), including tick times: the metronome prints
 
 - **Do not read or inspect `tasks/irrm-check-procedure.md` in any way.** That file is only needed within the check operation that occurs in a sub-agent.
 - **Do not use the `loop` skill or `CronCreate` for this task.** The metronome (section 5) replaces the scheduler's recurring job.
-- **Do not run a loop iteration yourself.** The first tick arrives at the market open, or at the next upcoming tick time if setup starts after the open.
+- **Do not run a loop iteration yourself.** The first tick arrives at the next point on the aligned time grid.

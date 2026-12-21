@@ -27,8 +27,6 @@ next_aligned() {
 }
 
 while :; do
-  now=$EPOCHSECONDS
-  wait=$(next_aligned "$period" "$align" "$now")
-  sleep "$wait"
-  printf 'tick %(%H:%M %Z)T\n' "$(( now + wait ))"
+  sleep "$(next_aligned "$period" "$align" "$EPOCHSECONDS")"
+  printf 'tick %(%H:%M %Z)T\n' "$EPOCHSECONDS"
 done

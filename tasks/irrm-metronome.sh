@@ -27,6 +27,6 @@ next_aligned() {
 }
 
 while :; do
-  sleep "$(next_aligned "$EPOCHSECONDS")"
+  sleep "$(next_aligned)"
   printf 'tick %(%H:%M %Z)T\n' "$EPOCHSECONDS"
 done

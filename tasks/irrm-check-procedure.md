@@ -42,7 +42,7 @@ Confirm that each dependency is available. If a required one is missing, take no
 | End-of-day summary | yes | — | `.agents/skills/irrm-summary/` |
 | Dashboard CSV files | no | The Artifact tool: asset upload, read and delete | `.agents/skills/irrm-dashboard/` |
 
-Load a tool's schema before calling it (in Claude Code, with ToolSearch).
+Load a tool's schema before calling it (in Claude Code, with ToolSearch). Load every schema the check needs in one lookup (in Claude Code, one ToolSearch `select:` that names them all).
 
 ## 4. One check
 
@@ -54,8 +54,16 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 - Do the indicators, fills, log lines and the write batch in Python, on those files. Look at only the values a decision needs.
 - Send each doc of the write batch from a JSON file (ArtifactData's `file_path`), so you never retype the day doc's log.
 
+**Gather in as few turns and requests as you can.** Each turn is a full model call, so steps 1 and 2 share their turns:
+- **One round.** Steps 1 and 2 do not depend on each other. Make every read they need, the state reads and the market-data fetches, in ONE turn, as parallel tool calls, and wait for all of them before step 3. Write any unwritten batch (section 1) first, so the state reads see it. Only two kinds of read depend on the first round's results: the 1-minute bars since a position's `stop_order.modified_at` (step 2), because state names the open positions, and the bars to compute an indicator that a tool could not supply. Make all such reads in ONE follow-up turn, and fetch only what the first round did not already return. For example, if today's 1-minute bars came back for the daily indicators and the stop was modified today, no follow-up fetch is needed.
+- **Combine requests.** When several symbols need the same data and a tool accepts more than one symbol per call, make one call for all of them, not one call per symbol. For example, get the quotes for every active symbol in one call, and get today's 1-minute bars for two symbols in one call. Split a call only where the tool caps the number of symbols, or where the parameters must differ:
+  - **Bars:** one call may use the earliest start time any symbol needs. Trim each symbol's bars in Python.
+  - **Indicators from a tool:** combine symbols only when every other parameter, including the time range, is identical. A tool seeds its indicators over the range it is given, so never change a range just to combine calls.
+- **Combine reads of the dashboard** in the same way: one call for several docs or a whole collection, when the tool supports it.
+- **A combined call's result:** a failed combined call is one failed call (section 6). If it succeeds but leaves out some symbols, apply guardrail 6 to the symbols that are missing.
+
 1. **Read state.** Read `bot/check`, each active strategy's state doc, and today's day doc to JSON files, as `irrm-dashboard` describes. Create any doc that is missing.
-2. **Fetch data once.** Do this per active symbol, from any read-only market-data tool. Every check fetches fresh data; never reuse stale data or indicator values from an earlier check.
+2. **Fetch data once.** Get the following for each active symbol, from any read-only market-data tool, with combined requests as above. Every check fetches fresh data; never reuse stale data or indicator values from an earlier check.
    - the current quote: bid, ask, last price and timestamps
    - the indicators that the symbol's active rule sets use, from a connected tool that supplies them, as "Getting the values" in `irrm-indicators` describes
    - 5-minute regular-hours bars (open, high, low, close): the latest completed bars, for the closes and bar times the rule sets read. If any 5-minute indicator was not available from a tool, fetch enough history for at least 400 completed bars (about 5 sessions; span previous sessions as needed) to compute it.

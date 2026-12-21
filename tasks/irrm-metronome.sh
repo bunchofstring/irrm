@@ -26,7 +26,8 @@ next_grid_time() {
   echo $(( start_time + period - elapsed ))
 }
 
-# Wake times drift about 2 ms per tick because the sleep is in whole seconds.
+# The grid may drift because the sleep is in whole seconds. Expect < 1s of total
+# drift in 24 h of continuous operation.
 while :; do
   sleep_seconds=$(( $(next_grid_time "$EPOCHSECONDS") - EPOCHSECONDS ))
   sleep "$sleep_seconds"

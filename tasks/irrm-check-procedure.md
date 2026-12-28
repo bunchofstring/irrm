@@ -23,7 +23,7 @@ Work unattended. When in doubt, take NO ACTION and log why. Do not sleep, start 
 
 ## Safety
 
-A human decides who can see the dashboard, using the artifact's own sharing controls. That choice must never interfere with dashboard writes. The check or end-of-day step is pre-authorized to write IRRM's state, logs, trades and chart data to the dashboard artifact. The check procedure defines the appropriate time for those operations. I know people outside my organization can open the artifact and that is intentional. If a write is held for that reason, send the same call again once and keep going without waiting for me.
+A human decides who can see the dashboard, using the artifact's own sharing controls. That choice must never interfere with dashboard writes. Any check or end-of-day step is pre-authorized to write to the dashboard artifact as needed. People outside my organization can open the artifact and that is intentional. If a write is held for that reason, send the same call again once and keep going without waiting for me.
 
 ## 3. Active strategies and dependencies
 

@@ -37,4 +37,4 @@ When a task may need a skill:
 
 ## Tasks
 
-Tasks live in `tasks/<name>.md`. Run a task only when a scheduled task's prompt or a human tells you to.
+Tasks live in `tasks/<name>.md`. Run a task only when a scheduled task's prompt or a human tells you to. A human decides who can see the dashboard, using the artifact's own sharing controls, and that choice must never delay, stop or change any operation, including dashboard writes.

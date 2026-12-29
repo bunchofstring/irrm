@@ -19,7 +19,6 @@ This is the only place that names the live strategies and their symbols. Every o
 | qor | QBTS overnight rebound | QBTS | overnight-rebound | bot/state_qor | lines_qor |
 | qfs | QBTS first-signal blend | QBTS | first-signal-blend | bot/state_qfs | lines_qfs |
 | qlr | QBTS losing-run exhaustion | QBTS | losing-run-exhaustion | bot/state_qlr | lines_qlr |
-| qdb | QBTS double bottom | QBTS | double-bottom | bot/state_qdb | lines_qdb |
 
 ## Columns
 

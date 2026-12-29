@@ -1,6 +1,6 @@
 # End-of-day liquidation
 
-These rules apply only to strategies whose rule set says that end-of-day liquidation applies.
+These rules apply only to strategies whose rule set says that end-of-day liquidation applies. If a rule set applies it only to some position modes, they apply only to a position in one of those modes. A position in any other mode is held overnight by design: do not liquidate it, and do not treat it as a missed liquidation.
 
 ## Liquidation
 
@@ -8,7 +8,7 @@ These rules apply only to strategies whose rule set says that end-of-day liquida
 - Every check from 12:50pm Pacific until the 1:00pm close is an end-of-day check. If the strategy has an open position, sell all of it at the current bid, with reason "EOD liquidation".
 - Use the paper SELL bookkeeping. The GAP rule does not apply.
 - Log the liquidation in the strategy's log field, with a second line giving the trade's P&L.
-- No such strategy opens a new position from 12:50pm onward.
+- No such strategy opens a new position from 12:50pm onward, except in a mode that its rule set holds overnight.
 
 ## Missed liquidation
 

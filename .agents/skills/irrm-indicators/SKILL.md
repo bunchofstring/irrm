@@ -1,6 +1,6 @@
 ---
 name: irrm-indicators
-description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, SMA3, SMA5, SMA50, Z18, 5-session low, daily ATR14) on official daily bars, and the 1-minute measures (day high and low so far, leg high, close N minutes ago, 32-minute reversal correlation). Use whenever an IRRM check, backtest or analysis needs indicator values.
+description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, SMA3, SMA5, Z18, 5-session low, daily ATR14) on official daily bars, and the 1-minute measures (day high and low so far, close N minutes ago). Use whenever an IRRM check, backtest or analysis needs indicator values.
 ---
 
 # IRRM indicators
@@ -9,7 +9,7 @@ The definitions in this file are the standard for every IRRM indicator, however 
 
 ## Refresh at every check
 
-Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, SMA3 now, which moves with the latest price, and the 1-minute measures of today's session, which move with each completed 1-minute bar. The opening gap, the 20-session return, RSI2, SMA50, daily ATR14 and the 32-minute reversal correlation are fixed once the session opens.
+Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, SMA3 now, which moves with the latest price, and the 1-minute measures of today's session, which move with each completed 1-minute bar. The opening gap, the 20-session return, RSI2 and daily ATR14 are fixed once the session opens.
 
 ## Getting the values
 
@@ -61,7 +61,6 @@ They use split-adjusted **official daily bars** (closes and lows where stated) f
 - **SMA5 now** = (the last 4 official daily closes + P) ÷ 5.
 - **Z18 now** = (P − m) ÷ s. The window is the last 17 official daily closes plus P; m is the window's mean and s is its population standard deviation.
 - **5-session low** = the lowest official daily low of the 5 sessions before today. It uses only lows known before today's open.
-- **SMA50** = the mean of the last 50 official daily closes, up to and including the previous session's close. It does not include P.
 - **Daily ATR14** = the simple average of the true range of the last 14 completed sessions, from official daily bars (15 sessions are needed, for the first previous close). It does not include today. True range is defined under ATR14. Many tools smooth ATR with Wilder's method instead, which does not match. It is not the 5-minute ATR14: a rule set that uses it says "daily".
 
 ## 1-minute measures
@@ -69,10 +68,4 @@ They use split-adjusted **official daily bars** (closes and lows where stated) f
 They use completed 1-minute regular-hours bars. P is the latest completed 1-minute close, as above.
 
 - **Day high so far** and **day low so far** = the highest high and the lowest low of today's completed 1-minute bars.
-- **Leg high** = the highest high of today's completed 1-minute bars from the bar that set the day low so far, inclusive, to the latest one. If several bars share that low, use the earliest.
 - **Close N minutes ago** = the close of the 1-minute bar that ended N minutes before the latest completed bar ended. If that minute has no bar, use the latest earlier bar of today. If today has none that early, the value is not available yet, and a rule that reads it is not met.
-- **32-minute reversal correlation:** whether 32-minute moves have lately tended to reverse (negative) or continue (positive).
-  1. Take the 10 sessions before today, and drop any half day among them.
-  2. In each session, take the closes of the 1-minute bars that ended at 06:34, 07:06, 07:38 and so on every 32 minutes to 12:58 Pacific (13 closes; if a minute has no bar, use the latest earlier one that session). Compute the 12 log returns between them.
-  3. Pair each return with the next one in the same session (11 pairs per session). Never pair across sessions.
-  4. The value is the Pearson correlation of all the pairs together.

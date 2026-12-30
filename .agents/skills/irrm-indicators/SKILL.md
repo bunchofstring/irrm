@@ -9,7 +9,21 @@ The definitions in this file are the standard for every IRRM indicator, however 
 
 ## Refresh at every check
 
-Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, SMA3 now, which moves with the latest price, and the day high and low so far and the close N minutes ago, which move with each completed 1-minute bar. The opening gap, the 20-session return, RSI2 and daily ATR14 are fixed once the session opens.
+**Fixed once the session opens.** These keep the same value for the whole session:
+- Opening gap
+- 20-session return
+- RSI2
+- 5-session low
+- Daily ATR14
+
+**Recalculated during the session.** Refresh these at every check, so that each check decides on the latest data. Never carry a value over from an earlier check:
+- MACD, with its signal, histogram and crossover: changes with each completed 5-minute bar
+- EMA200: changes with each completed 5-minute bar
+- RSI14: changes with each completed 5-minute bar
+- ATR14: changes with each completed 5-minute bar
+- SMA3 now, SMA5 now and Z18 now: change with the latest price, P
+- Day high so far and day low so far: change with each completed 1-minute bar
+- Close N minutes ago: changes with each completed 1-minute bar
 
 ## Getting the values
 

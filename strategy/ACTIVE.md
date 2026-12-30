@@ -16,6 +16,7 @@ This is the only place that names the live strategies and their symbols. Every o
 | mds | AMZN multi-day stretch | AMZN | multi-day-stretch | bot/state_mds | lines_mds |
 | qor | QBTS overnight rebound | QBTS | overnight-rebound | bot/state_qor | lines_qor |
 | qlr | QBTS losing-run exhaustion | QBTS | losing-run-exhaustion | bot/state_qlr | lines_qlr |
+| qtbnh | QBTS buy & hold | QBTS | buy-and-hold | bot/state_qtbnh | lines_qtbnh |
 
 ## Columns
 

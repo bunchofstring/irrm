@@ -17,7 +17,7 @@ It defines no stop levels, so it places no resting stop order.
 1. Only when the strategy has no open position.
 2. Only at the first check at or after 12:54 Pacific, and before 12:58. That is one chance per session. This is later than the usual 12:50 cutoff on purpose: the position is meant to be held overnight. On half days, which close at 10:00 Pacific, it does not buy.
 3. Only if last_entry_date is not today.
-4. Only if no QBTS earnings report is due after today's close or on the next trading session. If the next report date cannot be confirmed from a read-only source, do not buy, and log why.
+4. Only if the next trading session is not a QBTS earnings report day. QBTS reports before the open, so a buy the day before would hold through the report. Also skip today if it is a report day with the report due after the close. If the next report date cannot be confirmed from a read-only source, do not buy, and log why.
 5. BUY when both are true:
    - P ≤ previous official close − 0.4 × daily ATR14
    - (P − day low so far) ÷ (day high so far − day low so far) ≤ 0.20
@@ -52,7 +52,7 @@ QBTS, 2025-01-02 to 2026-12-23 (496 sessions, just under 2 years), $5.00 start, 
 The mean trade is just short of statistically meaningful. Six research runs tried more than 42,000 variants on this one stock, which inflates the best results. This is one of the two strategies the research suggested for a paper trial.
 
 ## Paper trial
-Run it on QBTS for 6 months. A human maintainer then reviews it:
+Run it on QBTS beside the QBTS buy-and-hold strategy for 6 months. A human maintainer then reviews it:
 - **Keep** it if its return is positive and its largest drawdown is under 10%.
 - **Otherwise remove** it from `strategy/ACTIVE.md`.
 

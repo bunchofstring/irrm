@@ -55,7 +55,7 @@ QBTS, 2025-01-02 to 2026-12-23 (496 sessions, just under 2 years), $5.00 start, 
 The research page's headline figure, +182.63% (test +4.23%), re-chose the settings every month. A live rule set needs fixed settings, so this file uses the fixed ones, which it reports as +239.55%. Six research runs tried more than 42,000 variants on this one stock, which inflates the best results. This is one of the two strategies the research suggested for a paper trial.
 
 ## Paper trial
-Run it on QBTS for 6 months. A human maintainer then reviews it:
+Run it on QBTS beside the QBTS buy-and-hold strategy for 6 months. A human maintainer then reviews it:
 - **Keep** it if its return is positive and its largest drawdown is under 10%.
 - **Otherwise remove** it from `strategy/ACTIVE.md`.
 

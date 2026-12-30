@@ -77,7 +77,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
    3. Apply any other exit in the rule set's SELL rule.
    4. From 12:50pm, apply end-of-day liquidation if the rule set uses it.
    5. Recompute stop levels and raise the stop order's trigger.
-   6. Apply the BUY rule. No new positions from 12:50pm onward, unless the rule set's BUY rule names a later time for a position it holds overnight.
+   6. Apply the BUY rule. No new positions from 12:50pm onward, unless the rule set's BUY rule names a later time.
 
    `irrm-paper-trading` has the fill, stop and liquidation mechanics.
 7. **Log.** Append one line per active strategy to its log field. The format is in the next section.

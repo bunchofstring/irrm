@@ -55,7 +55,7 @@ True range = max(high − low, |high − previous close|, |low − previous clos
 They use split-adjusted **official daily bars** (closes and lows where stated) from earlier sessions, plus today's data. P is the latest completed 1-minute regular-hours close. "Now" means today's close is replaced by P.
 
 - **Opening gap** = (open of today's first regular-hours 1-minute bar) ÷ (previous session's official close) − 1.
-- **20-session return** = (previous session's official close) ÷ (official close 21 sessions ago) − 1. It uses only closes known before today's open.
+- **20-session return** = (previous session's official close) ÷ (the official close 20 sessions before the previous session) − 1. It compares two closes 20 sessions apart (`closes[-1] ÷ closes[-21] − 1`, with the closes of completed sessions oldest first). This is how the backtest measured it. It uses only closes known before today's open.
 - **RSI2:** Wilder's RSI with n = 2, on official daily closes up to and including the previous session's close. Seed it over at least 250 sessions of history. It uses only closes known before today's open, so it does not change during the session.
 - **SMA3 now** = (the last 2 official daily closes + P) ÷ 3.
 - **SMA5 now** = (the last 4 official daily closes + P) ÷ 5.

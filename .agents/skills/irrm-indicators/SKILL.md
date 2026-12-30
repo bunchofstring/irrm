@@ -1,6 +1,6 @@
 ---
 name: irrm-indicators
-description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, and the daily indicators (opening gap, 20-session return, RSI2, SMA3, SMA5, Z18, 5-session low) on official daily bars. Use whenever an IRRM check, backtest or analysis needs indicator values.
+description: How IRRM gets its indicator values (from a connected tool first, otherwise computed from fetched bars), when to refresh them, and how it defines MACD, the bullish crossover, EMA200, RSI14 and ATR14 on 5-minute bars, the daily indicators (opening gap, 20-session return, RSI2, SMA3, SMA5, Z18, 5-session low, daily ATR14) on official daily bars, and the day high and low so far and the close N minutes ago on 1-minute bars. Use whenever an IRRM check, backtest or analysis needs indicator values.
 ---
 
 # IRRM indicators
@@ -9,7 +9,21 @@ The definitions in this file are the standard for every IRRM indicator, however 
 
 ## Refresh at every check
 
-Indicators that change during the session must be refreshed at every check, so that each check decides on the latest data. Never carry a value over from an earlier check. These are MACD (with its signal, histogram and crossover), EMA200, RSI14 and ATR14, which move with each completed 5-minute bar, and SMA3 now, which moves with the latest price. The opening gap, the 20-session return and RSI2 are fixed once the session opens.
+**Fixed once the session opens.** These keep the same value for the whole session:
+- Opening gap
+- 20-session return
+- RSI2
+- 5-session low
+- Daily ATR14
+
+**Recalculated during the session.** Refresh these at every check, so that each check decides on the latest data. Never carry a value over from an earlier check:
+- MACD, with its signal, histogram and crossover: changes with each completed 5-minute bar
+- EMA200: changes with each completed 5-minute bar
+- RSI14: changes with each completed 5-minute bar
+- ATR14: changes with each completed 5-minute bar
+- SMA3 now, SMA5 now and Z18 now: change with the latest price, P
+- Day high so far and day low so far: change with each completed 1-minute bar
+- Close N minutes ago: changes with each completed 1-minute bar
 
 ## Getting the values
 
@@ -61,3 +75,11 @@ They use split-adjusted **official daily bars** (closes and lows where stated) f
 - **SMA5 now** = (the last 4 official daily closes + P) ÷ 5.
 - **Z18 now** = (P − m) ÷ s. The window is the last 17 official daily closes plus P; m is the window's mean and s is its population standard deviation.
 - **5-session low** = the lowest official daily low of the 5 sessions before today. It uses only lows known before today's open.
+- **Daily ATR14** = the simple average of the true range of the last 14 completed sessions, from official daily bars (15 sessions are needed, for the first previous close). It does not include today. True range is defined under ATR14. Many tools smooth ATR with Wilder's method instead, which does not match. It is not the 5-minute ATR14: a rule set that uses it says "daily".
+
+## From 1-minute bars
+
+These use today's completed 1-minute regular-hours bars. P is the latest completed 1-minute close, as above.
+
+- **Day high so far** and **day low so far** = the highest high and the lowest low of today's completed 1-minute bars.
+- **Close N minutes ago** = the close of the 1-minute bar that ended N minutes before the latest completed bar ended. If that minute has no bar, use the latest earlier bar of today. If today has none that early, the value is not available yet, and a rule that reads it is not met.

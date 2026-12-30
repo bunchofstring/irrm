@@ -63,7 +63,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
    - the current quote: bid, ask, last price and timestamps
    - the indicators that the symbol's active rule sets use, from a connected tool that supplies them, as "Getting the values" in `irrm-indicators` describes
    - 5-minute regular-hours bars (open, high, low, close): the latest completed bars, for the closes and bar times the rule sets read. If any 5-minute indicator was not available from a tool, fetch enough history for at least 400 completed bars (about 5 sessions; span previous sessions as needed) to compute it.
-   - if any active rule set on that symbol uses a daily indicator in `irrm-indicators` that was not available from a tool (e.g. SMA3, SMA5, Z18): fetch the split-adjusted daily bars (official highs, lows and closes) for the last 21 completed sessions and today's 1-minute regular-hours bars so far (for today's open, high, low and latest completed close, P)
+   - if any active rule set on that symbol uses a value from 1-minute bars in `irrm-indicators`, or a daily indicator there that was not available from a tool (e.g. SMA3, SMA5, Z18, daily ATR14): fetch the split-adjusted daily bars (official highs, lows and closes) for the last 21 completed sessions and today's 1-minute regular-hours bars so far (for today's open, high, low, latest completed close, P, and close N minutes ago)
    - while any strategy on that symbol holds a position: 1-minute regular-hours bars since that position's `stop_order.modified_at`
    - if any active rule set on that symbol uses earnings report days: the symbol's next earnings report date, from any read-only source (for example an earnings calendar tool)
 
@@ -77,7 +77,7 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
    3. Apply any other exit in the rule set's SELL rule.
    4. From 12:50pm, apply end-of-day liquidation if the rule set uses it.
    5. Recompute stop levels and raise the stop order's trigger.
-   6. Apply the BUY rule. No new positions from 12:50pm onward.
+   6. Apply the BUY rule. No new positions from 12:50pm onward, unless the rule set's BUY rule names a later time.
 
    `irrm-paper-trading` has the fill, stop and liquidation mechanics.
 7. **Log.** Append one line per active strategy to its log field. The format is in the next section.

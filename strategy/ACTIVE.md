@@ -14,6 +14,9 @@ This is the only place that names the live strategies and their symbols. Every o
 | gfo | AMZN gap-fill overshoot | AMZN | gap-fill-overshoot | bot/state_gfo | lines_gfo |
 | sss | AMZN support-sweep swing | AMZN | support-sweep-swing | bot/state_sss | lines_sss |
 | mds | AMZN multi-day stretch | AMZN | multi-day-stretch | bot/state_mds | lines_mds |
+| qor | QBTS overnight rebound | QBTS | overnight-rebound | bot/state_qor | lines_qor |
+| qlr | QBTS losing-run exhaustion | QBTS | losing-run-exhaustion | bot/state_qlr | lines_qlr |
+| qtbnh | QBTS buy & hold | QBTS | buy-and-hold | bot/state_qtbnh | lines_qtbnh |
 
 ## Columns
 

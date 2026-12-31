@@ -23,7 +23,7 @@ Work unattended. When in doubt, take NO ACTION and log why. Do not sleep, start 
 
 ## Dashboard sharing
 
-The maintainer shares the dashboard with people outside the organization on purpose, and approves every dashboard write this procedure calls for, including replacing the chart files at the end of day. If a write is held because outside guests can open the dashboard, send the same call again once. If it goes through, do not mention the hold in the returned line. If it is refused again, treat it as a failed ArtifactData write (section 6). This covers only that kind of hold.
+The maintainer shares the dashboard with people outside the organization on purpose, and approves every dashboard write this procedure calls for, including replacing the chart files at the end of day. If a write is held because outside guests can open the dashboard, send the same call again once. If it goes through, do not mention the hold in the returned line. If it is refused again, treat it as a failed ArtifactData write (section 6). This covers only that kind of hold. Upload, read and delete of the dashboard's CSV files are allowed whether or not the dashboard is shared. A delete refused because outside guests can open the dashboard is not a reason to skip the other steps: keep the old file and report the refusal in the returned line.
 
 ## 3. Active strategies and dependencies
 

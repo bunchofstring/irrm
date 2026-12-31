@@ -38,6 +38,6 @@ Money is in dollars, rounded to 6 decimals. A sell's P&L is its trade doc's `pnl
    Normally this is just today. A day is missing only when an earlier end-of-day update failed.
 3. **Upload** both files as new assets of the dashboard artifact (in Claude Code, the Artifact tool's asset upload), with the same file names.
 4. **Point the datasets at them** in the end-of-day step's write: update each dataset doc's `source.url` to its new asset's URL, exactly as the upload returned it, and set `updated` to `{at: <now, ISO UTC>, by: "IRRM check"}`. Pin each with its `if_version`.
-5. **Delete the old assets** after that write succeeds, so old files don't pile up. If it fails, delete the new assets instead.
+5. **Delete the old assets** after that write succeeds, so old files don't pile up. If it fails, delete the new assets instead. Upload, read and delete of these assets are allowed whether or not the dashboard is shared. If a delete is refused because outside guests can open the dashboard, keep the old asset and report the refusal; the refusal does not undo the write.
 
 On a market holiday, add no rows.

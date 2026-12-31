@@ -5,7 +5,7 @@ description: How to write IRRM's end-of-day summary after the 1:00pm Pacific clo
 
 # IRRM end-of-day summary
 
-Write the summary into today's day doc `summary` field, and make it your final message. Cover every active strategy.
+Write the summary into the `summary` field of today's summary doc (`irrm-dashboard` describes it), and make it your final message. Cover every active strategy.
 
 ## P&L chart
 

@@ -56,9 +56,9 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
 - Read dashboard docs to JSON files (in Claude Code, ArtifactData's `out_dir`).
 - Ask market-data tools for only what the check uses: indicator values, completed regular-hours bars and the fields the indicators need. When a tool can keep its result out of the conversation, for example by saving it to a file, use that.
 - Do the indicators, fills, log lines and the write batch in Python, on those files. Look at only the values a decision needs.
-- Send each doc of the write batch from a JSON file (ArtifactData's `file_path`), so you never retype the day doc's log.
+- Send each doc of the write batch from a JSON file (ArtifactData's `file_path`), so you never retype a day doc's log.
 
-1. **Read state.** Read `bot/check`, each active strategy's state doc, and today's day doc to JSON files, as `irrm-dashboard` describes. Create any doc that is missing.
+1. **Read state.** Read `bot/check`, each active strategy's state doc and day doc for today, and today's summary doc to JSON files, as `irrm-dashboard` describes. Create any doc that is missing.
 2. **Fetch data once.** Do this per active symbol, from any read-only market-data tool. Every check fetches fresh data; never reuse stale data or indicator values from an earlier check.
    - the current quote: bid, ask, last price and timestamps
    - the indicators that the symbol's active rule sets use, from a connected tool that supplies them, as "Getting the values" in `irrm-indicators` describes
@@ -68,8 +68,8 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
    - if any active rule set on that symbol uses earnings report days: the symbol's next earnings report date, from any read-only source (for example an earnings calendar tool)
 
    If no tool can supply this data, or it is missing, stale or contradictory, apply guardrail 6.
-3. **Market holiday.** If it is 6:45am or later and no active symbol's quote has a trade timestamp from today: log one line, "MARKET CLOSED (holiday) — no action", in every active strategy's log field, write it, and return that line with END RUN.
-4. **Missed checks.** If more than 6 minutes have passed since the previous check (`bot/check` `updated_at`), log "MISSED CHECKS from HH:MM to HH:MM PT" in every active strategy's log field. Resting stop orders still fill at the right prices for that gap.
+3. **Market holiday.** If it is 6:45am or later and no active symbol's quote has a trade timestamp from today: log one line, "MARKET CLOSED (holiday) — no action", in every active strategy's day doc, write it, and return that line with END RUN.
+4. **Missed checks.** If more than 6 minutes have passed since the previous check (`bot/check` `updated_at`), log "MISSED CHECKS from HH:MM to HH:MM PT" in every active strategy's day doc. Resting stop orders still fill at the right prices for that gap.
 5. **Get indicators.** Do this per active symbol, as `irrm-indicators` describes. Use each value a connected tool supplied that matches IRRM's definition, and compute every indicator from the fetched bars (completed 5-minute bars, and the daily bars where a rule set uses the daily indicators). Refresh every indicator that changes during the session at every check, so the check decides on the latest completed bar and price. Every strategy on a symbol uses the same values. If a required indicator can be neither taken from a tool nor computed, apply guardrail 6.
 6. **Run each active strategy** under its rule set, independently, in this order:
    1. Sell any position held overnight because end-of-day liquidation was missed.
@@ -80,8 +80,8 @@ Load a tool's schema before calling it (in Claude Code, with ToolSearch).
    6. Apply the BUY rule. No new positions from 12:50pm onward, unless the rule set's BUY rule names a later time.
 
    `irrm-paper-trading` has the fill, stop and liquidation mechanics.
-7. **Log.** Append one line per active strategy to its log field. The format is in the next section.
-8. **Write.** Write `bot/check` (`updated_at`, `consecutive_errors`), every state doc, the day doc's full updated log fields and any trade docs in ONE batch, built as JSON files and sent with `file_path`, as `irrm-dashboard` describes. Do not update the dashboard's CSV files: that happens only at the end-of-day step.
+7. **Log.** Append one line per active strategy to the `lines` of its own day doc. The format is in the next section.
+8. **Write.** Write `bot/check` (`updated_at`, `consecutive_errors`), every state doc, every active strategy's day doc with its full updated `lines`, and any trade docs in ONE batch, built as JSON files and sent with `file_path`, as `irrm-dashboard` describes. Do not update the dashboard's CSV files: that happens only at the end-of-day step.
 9. **Return** ONE line: the check's time, any trades (strategy, side, shares, price), any error, and CONTINUE or END RUN with the reason (market holiday, or 3 consecutive data errors). For example: `08:37 PT — no trades, no errors — CONTINUE`.
 
 ## 5. Per-check lines
@@ -91,7 +91,7 @@ Log every check, one line per active strategy, including when it takes no action
 `[HH:MM PT] SYMBOL bid/ask $x.xx/$x.xx | MACD 0.0000 / Sig 0.0000 / Hist ±0.0000 | Pos: none OR n sh @ $cost, peak $p, stop $s (reason) | Bal $x.xx (P&L ±$x.xx) | ACTION: BUY / SELL / NO ACTION — one-sentence reason`
 
 - A rule set may add fields to this line. Its file says where.
-- On a BUY or SELL, append a second line to that strategy's log field. It explains which signal or stop triggered, and gives the trade's P&L.
+- On a BUY or SELL, append a second line to that strategy's day doc. It explains which signal or stop triggered, and gives the trade's P&L.
 
 ## 6. Errors
 
@@ -102,9 +102,9 @@ Log every check, one line per active strategy, including when it takes no action
 
 ## 7. End of day
 
-The end-of-day step runs once, after the 1:00pm Pacific close. If today's day doc already has a `summary`, return it and do nothing else. Otherwise:
+The end-of-day step runs once, after the 1:00pm Pacific close. If today's summary doc already has a `summary`, return it and do nothing else. Otherwise:
 1. Update the dashboard's CSV files, the only time in the day this happens, with open positions marked at the close, as `irrm-dashboard` describes.
-2. Write the summary described in `irrm-summary` into today's day doc `summary` field.
+2. Write the summary described in `irrm-summary` into the `summary` field of today's summary doc.
 3. Return the summary. The loop makes it the final message and ends the run.
 
 **Failed CSV upload:** retry once. If it still fails, say so in the summary and leave the dataset docs unchanged, so the charts keep the previous files. The next end-of-day step adds the missing day's rows.

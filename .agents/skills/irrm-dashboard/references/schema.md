@@ -1,6 +1,6 @@
 # Dashboard database schema
 
-This schema does not name any particular strategy or symbol. "Each active strategy" means each row of the active strategies list. That row gives the strategy's id, symbol, rule set, state doc and log field.
+This schema does not name any particular strategy or symbol. "Each active strategy" means each row of the active strategies list. That row gives the strategy's id, symbol, rule set and state doc.
 
 ## Versioning
 
@@ -75,11 +75,19 @@ Update:
 - last_sell_time
 - the rule set's extra fields
 
-## Collection "days": today's log
+## Collection "days": each day's logs and summary
 
-- **Doc id:** today's date as YYYY-MM-DD (Pacific).
-- **Fields:** `{date, summary: "", <log field>: [lines…] for each active strategy}`.
-- Create it at the first check of the day. If it already exists without an active strategy's log field, add that field as an empty array.
+Each trading day has one day doc per active strategy, and one summary doc. Dates are Pacific, as YYYY-MM-DD.
+
+| Doc | Doc id | Fields |
+|---|---|---|
+| A strategy's day doc | `<date>-<strategy id>`, for example `2026-10-19-main` | `{date, strategy, lines: []}` |
+| The day's summary doc | `<date>`, for example `2026-10-19` | `{date, summary: ""}` |
+
+- `strategy` is the strategy id. `lines` holds that strategy's per-check lines for the day, and no other strategy's.
+- Create any that are missing at each check, with the fields above. Never put log lines in the summary doc: the database refuses a doc over 256 KiB, and one doc cannot hold a full day of every strategy's lines.
+- To read a whole day in one call, query the collection for `date` equal to that day.
+- **Older days** have no strategy day docs. Their lines are in the `<date>` doc, in a field `lines_<strategy id>` per strategy (just `lines` for the original strategy). Leave those fields as they are, even if today's `<date>` doc has them, and do not copy them.
 
 ## Collection "trades": one doc per paper trade
 
@@ -102,9 +110,9 @@ Trades are kept forever. The dashboard chart and the end-of-day summary build th
 Write each check's changes in ONE `batch` call:
 - `bot/check`
 - every active strategy's state doc
-- the day doc's full updated log fields
+- every active strategy's day doc, with its full updated `lines`
 - any trade docs
 
 The dashboard's CSV files and their dataset docs are not part of a check's batch. They change only at the end-of-day step (see `csv.md`).
 
-Pin each existing doc with its `if_version`. Build each doc as a JSON file and send it with `file_path`, so large fields such as the day doc's log are never retyped.
+Pin each existing doc with its `if_version`. Build each doc as a JSON file and send it with `file_path`, so large fields such as a day doc's `lines` are never retyped.

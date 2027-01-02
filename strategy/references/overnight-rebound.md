@@ -17,7 +17,7 @@ It defines no stop levels, so it places no resting stop order.
 1. Only when the strategy has no open position.
 2. Only at the first check at or after 12:54 Pacific, and before 12:58. That is one chance per session. This is later than the usual 12:50 cutoff on purpose: the position is meant to be held overnight. On half days, which close at 10:00 Pacific, it does not buy.
 3. Only if last_entry_date is not today.
-4. Only if the next trading session is not a QBTS earnings report day. QBTS reports before the open, so a buy the day before would hold through the report. Also skip today if it is a report day with the report due after the close. A tentative report date counts as a date. If the next report date is tentative or cannot be confirmed from a read-only source, it is not treated as a report day: buy as the other rules say, and log that the date was unconfirmed.
+4. Only if the next trading session is not a QBTS earnings report day. QBTS reports before the open, so a buy the day before would hold through the report. Also skip today if it is a report day with the report due after the close. A tentative report date counts as a report date: skip the buy just as for a confirmed date, and log that the date was tentative. If no read-only source gives a next report date, this rule does not block the buy: buy as the other rules say, and log that no date was found.
 5. BUY when both are true:
    - P ≤ previous official close − 0.4 × daily ATR14
    - (P − day low so far) ÷ (day high so far − day low so far) ≤ 0.20

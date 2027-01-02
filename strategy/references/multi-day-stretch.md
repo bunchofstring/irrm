@@ -17,7 +17,7 @@ It defines no stop levels, so it places no resting stop order.
 1. Only when the strategy has no open position.
 2. Only at the first check at or after 12:40 Pacific, and before 12:50. That is one chance per session. On half days, which close at 10:00 Pacific, it does not buy.
 3. Only if last_entry_date is not today.
-4. Only if today is not an AMZN earnings report day. AMZN reports after the close, so a buy on that day would hold through the report. A tentative report date counts as a date. If the next report date is tentative or cannot be confirmed from a read-only source, it is not treated as a report day: buy as the other rules say, and log that the date was unconfirmed.
+4. Only if today is not an AMZN earnings report day. AMZN reports after the close, so a buy on that day would hold through the report. A tentative report date counts as a report date: skip the buy just as for a confirmed date, and log that the date was tentative. If no read-only source gives a next report date, this rule does not block the buy: buy as the other rules say, and log that no date was found.
 5. BUY when Z18 now ≤ −1.50.
 6. Make a paper BUY. Record entry_date and entry_z18, and set last_entry_date.
 
